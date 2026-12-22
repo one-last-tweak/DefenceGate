@@ -34,7 +34,7 @@ class RateLimited(RuntimeError):
 
 # Identify the client honestly. These are public administration and NATO agency
 # endpoints; anonymous scraping traffic is how access gets withdrawn.
-USER_AGENT = "dgate/0.1 (+https://github.com/Dev-In-Crypt/DefenceGate)"
+USER_AGENT = "dgate/0.1 (+https://github.com/one-last-tweak/DefenceGate)"
 
 
 def _use_system_trust_store() -> bool:

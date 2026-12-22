@@ -341,7 +341,7 @@ class Settings:
     floors: dict[str, dict[int, int]] = field(default_factory=_default_floors)
     user_agent: str = field(default_factory=lambda: _env(
         "DGATE_USER_AGENT",
-        "dgate/0.1 (+https://github.com/Dev-In-Crypt/DefenceGate)"))
+        "dgate/0.1 (+https://github.com/one-last-tweak/DefenceGate)"))
 
     # --- language model (eligibility extraction; the worker only) ----------
     # The key is read from the environment and never written to a file in the repository.
