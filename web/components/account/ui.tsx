@@ -21,8 +21,8 @@ export function Block({ id, title, aside, children, className }: {
   id: string; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className={cn('joined-stack scroll-mt-4', className)}>
-      <JoinedHead title={title} id={`${id}-heading`} note={aside} />
+    <section aria-labelledby={id} className={cn('joined-stack', className)}>
+      <JoinedHead title={title} id={id} note={aside} />
       <div className="stack-body">{children}</div>
     </section>
   );

@@ -21,7 +21,7 @@ export function Cell({ wide, className, children, ...rest }: { wide?: boolean } 
 export function JoinedHead({ title, note, id, level: H = 'h2' }: { title: React.ReactNode; note?: React.ReactNode; id?: string; level?: 'h2' | 'h3' }) {
   return (
     <div className="joined-wide joined-head">
-      <H id={id} className="m-0 text-body font-bold">{title}</H>
+      <H id={id} className="m-0 scroll-mt-4 text-body font-bold">{title}</H>
       {note && <span className="text-small text-ink-muted">{note}</span>}
     </div>
   );
