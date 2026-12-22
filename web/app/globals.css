@@ -298,8 +298,7 @@
     .qrows > fieldset > .dg-legend { margin-bottom: 4px; }
     :is(.qrows, .qrows > .qrow) > :is(.dg-field, fieldset) > * { grid-column: 1; }
     :is(.qrows, .qrows > .qrow) > .dg-field > .dg-label { margin-bottom: 4px; }
-    :is(.qrows, .qrows > .qrow) > .dg-field > .dg-box { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
-    .qrows > fieldset > .dg-opts { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+    :is(.qrows, .qrows > .qrow) > :is(.dg-field, fieldset) > :is(.dg-box, .dg-opts) { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
   }
 
   /* the label and the value stand at the height a field beside it has them */

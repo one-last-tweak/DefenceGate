@@ -92,7 +92,7 @@ export function FilterBar({ filters, basePath, hide = [], view, countries = FUND
               {show('who') && <div className={LIST}>
             <Choice type="radio" name={PARAM.who} value="" label="Anyone" defaultChecked={!filters.who} />
             {WHO_VALUES.map((w) => <Choice key={w} type="radio" name={PARAM.who} value={w} label={WHO_WORDS[w]} defaultChecked={filters.who === w} />)}
-            <p className="m-0 text-small text-ink-muted">
+            <p className="m-0 mt-2 text-small text-ink-muted">
               From the programme’s rules and what the source states: companies (SMEs included) can take part in EDF and EDIP calls and in calls the source marks for SMEs or companies; a few EDIP calls are for contracting authorities, SEAPs and the EDA only. A call the data says nothing about is in neither.
             </p>
               </div>}
