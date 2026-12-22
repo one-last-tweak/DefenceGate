@@ -7,6 +7,7 @@ import { newApiKey, type KeyState } from '@/app/(app)/app/actions';
 import { Button, buttonVariants } from '../dg/button';
 import { Choice, Fieldset, TextInput } from '../dg/form';
 import { Icon } from '../dg/icon';
+import { Joined, JoinedFoot } from '../dg/joined';
 
 const initial: KeyState = { status: 'idle' };
 const ERRORS: Partial<Record<KeyState['status'], string>> = {
@@ -36,15 +37,17 @@ export function ApiKeyCreate() {
   const text = ERRORS[state.status];
   const kept = state.status === 'created' ? '' : state.name ?? '';     // a refused name comes back, a made key's does not
   return (
-    <form action={create} className="flex max-w-form flex-col gap-4">
+    <form action={create}>
+<Joined>
       <TextInput key={`${state.status}:${kept}`} name="name" defaultValue={kept} required maxLength={60} label="Name" hint="What the key is for, so you know which one to revoke." />
       <Fieldset legend="Scopes">
         <Choice name="scopes" value="tenders" defaultChecked label="Notices" hint="/v1/opportunities and one notice" />
         <Choice name="scopes" value="archive" defaultChecked label="Archive" hint="the versions of a notice" />
       </Fieldset>
       <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required label="Your password" />
-      {text && <p role="alert" className="m-0 flex items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{text}</p>}
-      <div><Button type="submit" disabled={creating}>{creating ? 'Making the key' : 'Make a key'}</Button></div>
+      {text && <p role="alert" className="joined-wide m-0 flex px-[18px] py-3 items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{text}</p>}
+      <JoinedFoot><Button type="submit" disabled={creating}>{creating ? 'Making the key' : 'Make a key'}</Button></JoinedFoot>
+</Joined>
     </form>
   );
 }

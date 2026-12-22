@@ -112,7 +112,7 @@ export const BLOCK_WIDTHS = [1440, 1024];
 export function paragraphsNarrowerThanBlock(page: Page, opts: { skip?: string; minLength?: number; ratio?: number } = {}) {
   return page.evaluate(({ skip, minLength, ratio }) => {
     const isBlock = (e: Element) => {
-      if (e.tagName === 'MAIN' || e.classList.contains('card-body')) return true;
+      if (e.tagName === 'MAIN' || e.classList.contains('card-body') || e.classList.contains('joined-panel')) return true;   // a filter menu (WP-180) is a block of its own
       const es = getComputedStyle(e);
       if (!['none', '100%'].includes(es.maxWidth)) return false;
       if (parseFloat(es.paddingLeft) + parseFloat(es.paddingRight) > 0) return true;
@@ -131,4 +131,16 @@ export function paragraphsNarrowerThanBlock(page: Page, opts: { skip?: string; m
     }
     return out;
   }, { skip: opts.skip, minLength: opts.minLength ?? 200, ratio: opts.ratio ?? 0.9 });
+}
+
+/**
+ * WP-180: the filters of a list are one joined bar, and a cell with several choices opens a menu under it. Opens the menu named `legend`
+ * (and, on a phone, the folded filters first) and returns it. Already open: left as it is.
+ */
+export async function openMenu(page: Page, legend: string) {
+  const toggle = page.getByRole('button', { name: /^Show filters/ });
+  if (await toggle.isVisible()) await toggle.click();
+  const menu = page.locator('details.joined-menu', { has: page.locator(':scope > summary', { hasText: legend }) });
+  if (!(await menu.evaluate((d) => (d as HTMLDetailsElement).open))) await menu.locator(':scope > summary').click();
+  return menu;
 }

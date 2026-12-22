@@ -11,6 +11,7 @@ import type { PartnersAnswer } from '@/lib/types';
 import { countryStatus, type CallContext, type EligibilityFact } from '@/lib/eligibility-check';
 import { Button } from '@/components/dg/button';
 import { Select } from '@/components/dg/form';
+import { Joined } from '@/components/dg/joined';
 import { ErrorState, Skeleton } from '@/components/dg/feedback';
 import { useProfile } from '@/components/readiness/use-readiness';
 import { AboutData } from '@/components/dg/about-data';
@@ -106,7 +107,7 @@ export function PartnerSuggestions({ callSlug, eligible, ctx }: { callSlug: stri
     : wide ? 'Start with your country: the unfiltered list is led by the largest organisations of the whole programme.' : undefined;
   const picker = d.area !== null && d.countries.length > 1 && (
     <div className="flex flex-col gap-1">
-      <Select label="Show organisations from" options={countries} value={country} onChange={(e) => setCountry(e.target.value)} className="sm:max-w-xs" hint={hint} />
+      <Joined className="sm:max-w-md"><Select label="Show organisations from" options={countries} value={country} onChange={(e) => setCountry(e.target.value)} hint={hint} /></Joined>
       {saved !== '' && !country && !mine && savedHere === 0 && (
         <p className="m-0 text-small text-ink-muted" data-none-from-saved>No organisation from {countryName(saved)}, the country of your saved profile, took part in an earlier project of this area.</p>
       )}

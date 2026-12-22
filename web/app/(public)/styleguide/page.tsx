@@ -16,7 +16,9 @@ import { VersionTimeline } from '@/components/dg/version-timeline';
 import { AmountDisplay, CountryLabel, FactCell } from '@/components/dg/data-display';
 import { Breadcrumbs, CallCardSkeleton, ComingSoon, EmptyState, ErrorState, LockedFeature } from '@/components/dg/feedback';
 import { Pagination } from '@/components/dg/pagination';
-import { Choice, FoldGroup, Select, TextInput } from '@/components/dg/form';
+import { Choice, Select, TextInput } from '@/components/dg/form';
+import { Cell, Joined, JoinedAction, Segmented, Switch } from '@/components/dg/joined';
+import { JoinedMenu } from '@/components/dg/joined-menu';
 import { Card, TextCard } from '@/components/dg/card';
 import { PageHeader } from '@/components/dg/page-header';
 import { FactsGrid } from '@/components/dg/facts-grid';
@@ -188,11 +190,17 @@ export default async function StyleguidePage() {
             <Card title="A panel"><p className="m-0 text-body">The text column. Panels are cards with a title row.</p></Card>
           </DetailLayout>
         </Specimen>
-        <Specimen label="FoldGroup: a filter group that folds (native details, the options stay in the form); open, closed, with a chosen option">
-          <form className="flex max-w-xs flex-col gap-3 rounded-lg border border-transparent bg-surface p-5">
-            <FoldGroup legend="Status"><Choice type="radio" name="sg-status" value="open" label="Open" defaultChecked /><Choice type="radio" name="sg-status" value="closed" label="Closed" /></FoldGroup>
-            <FoldGroup legend="Country" open={false} count={1}><Choice name="sg-country" value="PL" label="Poland" defaultChecked /><Choice name="sg-country" value="DE" label="Germany" /></FoldGroup>
-            <FoldGroup legend="Budget" open={false}><Choice name="sg-budget" value="1" label="EUR 1M" /></FoldGroup>
+        <Specimen label="Joined: the fields of a form in one block, the label inside its cell. A cell can hold a field, a menu of choices, a few short answers, a switch or the button">
+          <form>
+            <Joined>
+              <TextInput name="sg-q" label="Search" placeholder="Title, buyer or number" className="[--grow:9]" />
+              <JoinedAction><Button type="submit">Apply filters</Button></JoinedAction>
+              <i aria-hidden="true" className="joined-break" />
+              <JoinedMenu legend="Country" value="Poland" count={1}><Choice name="sg-country" value="PL" label="Poland" defaultChecked /><Choice name="sg-country" value="DE" label="Germany" /></JoinedMenu>
+              <Select name="sg-budget" label="Budget" defaultValue="" options={[{ value: '', label: 'Any budget' }, { value: '1', label: 'EUR 1M' }]} />
+              <Segmented className="[--cell:260px]" legend="Status" name="sg-status" defaultValue="open" options={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} />
+              <Cell><Switch name="sg-own" value="true" label="Only with a deadline" /></Cell>
+            </Joined>
           </form>
         </Specimen>
       </Section>

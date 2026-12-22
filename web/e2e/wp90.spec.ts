@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { visit } from './helpers';
+import { openMenu, visit } from './helpers';
 
 /**
  * WP-90 (UX audit of 22 October 2026, section 5: the analyst path), on the demo build (lib/mock, NEXT_PUBLIC_DG_NOW 12 October 2026).
@@ -64,7 +64,7 @@ test('a closed search has no calendar, and says why', async ({ page }) => {
   await expect(box.locator('[data-subscribe-atom]')).toHaveAttribute('href', '/changes.atom?status=closed');
 });
 
-test('product groups, main code only, excluded codes, page size, deadline presets, the country list open', async ({ page }) => {
+test('product groups, main code only, excluded codes, page size, deadline presets, the country list one click away', async ({ page }) => {
   await visit(page, '/tenders', TENDERS);
   await openFilters(page);
   const form = page.getByRole('search', { name: 'Filter tenders' });
@@ -72,14 +72,16 @@ test('product groups, main code only, excluded codes, page size, deadline preset
   await expect(form.getByText('Every word must match, in any order.')).toBeVisible();
   await form.getByText('What is searched').click();
   await expect(form.getByText(/English names of the notice’s product codes/)).toBeVisible();
-  const country = form.locator('details', { hasText: 'Buyer country' });
-  expect(await country.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
+  // WP-180 (moved on purpose): the countries and the product codes are a menu each, one click away
+  const country = await openMenu(page, 'Buyer country');
+  await expect(country.locator('input[type=checkbox]').first()).toBeVisible();
+  await openMenu(page, 'Product');
   await expect(form.getByLabel('Main product code only')).toBeVisible();
   await expect(form.getByLabel('Leave out product codes')).toBeVisible();
   await form.locator('[data-cpv-presets] a', { hasText: 'Radar and sonar' }).click();
   // WP-174 (F08): with the radar spare parts (323522) and radar sets (34932)
   await expect(page).toHaveURL(/\/tenders\?cpv=35722%2C35723%2C38115%2C38113%2C323522%2C34932$/);
-  await openFilters(page);
+  await openMenu(page, 'Product');
   await expect(page.locator('[data-cpv-presets] a[aria-current="true"]')).toHaveText('Radar and sonar');
   await expect(page.getByLabel('CPV code', { exact: true })).toHaveValue('35722, 35723, 38115, 38113, 323522, 34932');
   await shot(page, 'tenders-presets');

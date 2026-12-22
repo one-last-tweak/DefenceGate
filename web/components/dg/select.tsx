@@ -86,7 +86,7 @@ export function ListboxSelect({ options, placeholder, accessibleName, ...rest }:
   const place = useCallback(() => {
     const b = selectRef.current;
     if (!b) return;
-    const r = b.getBoundingClientRect();
+    const r = (b.closest('.joined > .dg-field')?.querySelector('.dg-box') ?? b).getBoundingClientRect();
     const vh = window.innerHeight; const vw = window.innerWidth;
     const below = vh - r.bottom - 12; const above = r.top - 12;
     const down = below >= Math.min(MENU_MAX, 220) || below >= above;
@@ -212,7 +212,7 @@ export function ListboxSelect({ options, placeholder, accessibleName, ...rest }:
       >
         {items.map((o) => <option key={o.value} value={o.value} className="bg-surface text-ink">{o.label}</option>)}
       </select>
-      <Icon icon={ChevronDown} className={cn('pointer-events-none absolute right-3.5 text-ink-muted transition-transform duration-dg', custom && open && 'rotate-180')} />
+      <Icon icon={ChevronDown} className={cn('dg-chev pointer-events-none absolute right-3.5 text-ink-muted transition-transform duration-dg', custom && open && 'rotate-180')} />
       {custom && open && pos && createPortal(
           <div
             ref={menuRef}

@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import Link from 'next/link';
 import { Rss } from 'lucide-react';
 import { DIGEST_COUNTRIES, SECTIONS, cancelledSince, countsSentence, splitByRegime, digestPath, noticesIn, repeatsLabel, restOfTendersHref, truncation, weekLabel, weekOf, type DigestFilters } from '@/lib/digest';
@@ -151,17 +152,18 @@ export function DigestView({ issue, filters, basePath, feedHref, crumbs, notices
         </nav>
       </section>
 
-      <form method="get" action={basePath} role="search" aria-label="Filter the digest" className="flex flex-col gap-4 rounded-lg border border-transparent bg-surface p-5 sm:flex-row sm:items-end">
-        <Select name="country" label="Country" placeholder="All countries" defaultValue={filters.country ?? ''} className="sm:min-w-64"
+      <form method="get" action={basePath} role="search" aria-label="Filter the digest">
+        <Joined>
+        <Select name="country" label="Country" placeholder="All countries" defaultValue={filters.country ?? ''}
           hint="A notice’s buyer country, or the funder country of a call."
           options={Object.entries(DIGEST_COUNTRIES).map(([code, name]) => ({ value: code, label: `${name} (${code})` }))} />
         {/* WP-106 (p04): the tender sections by product code, read as the tender list reads `cpv` */}
-        <TextInput name="cpv" maxLength={200} label="CPV code" placeholder="For example 353, 2461" defaultValue={filters.cpv?.join(', ') ?? ''}
-          className="sm:min-w-48" hint="Narrows the notices; funding calls have no code." />
-        <div className="flex items-center gap-3">
+        <TextInput name="cpv" maxLength={200} label="CPV code" placeholder="For example 353, 2461" defaultValue={filters.cpv?.join(', ') ?? ''} hint="Narrows the notices; funding calls have no code." />
+        <JoinedAction>
           <Button type="submit" variant="secondary">Apply</Button>
           <Link href={basePath} className="inline-flex min-h-11 items-center text-small font-bold">Clear</Link>
-        </div>
+        </JoinedAction>
+        </Joined>
       </form>
 
       <details className="rounded-lg border border-transparent bg-surface px-5 sm:px-7">

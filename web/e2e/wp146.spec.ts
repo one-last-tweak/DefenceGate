@@ -42,7 +42,7 @@ const CASES = [
   { what: 'tenders, a radio', path: '/tenders', sel: 'input[name="status"][value="closed"]', key: 'status', want: 'closed' },
   { what: 'tenders, a checkbox', path: '/tenders', sel: 'input[name="country"][value="PL"]', key: 'country', want: 'PL' },
   { what: 'tenders, a select', path: '/tenders', sel: 'select[name="currency"]', value: 'PLN', key: 'currency', want: 'PLN' },
-  { what: 'funding, a radio', path: '/funding', sel: 'input[name="status"][value="closed"]', key: 'status', want: 'closed' },
+  { what: 'funding, a select', path: '/funding', sel: 'select[name="status"]', value: 'closed', key: 'status', want: 'closed' },   // WP-180: a select since the joined bar
   { what: 'buyers, a checkbox', path: '/buyers', sel: 'input[name="hasOpen"]', key: 'hasOpen', want: 'true' },
   { what: 'suppliers, a text box that was left', path: '/suppliers', sel: 'input[name="country"]', value: 'DE', key: 'country', want: 'DE' },
 ];

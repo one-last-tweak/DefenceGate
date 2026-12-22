@@ -34,19 +34,27 @@ test('home: the owner’s shorter lead; each tile is its question, one line, a b
   if (!isMobile(page)) expect(await page.locator('[data-step]').evaluateAll((ts) => Math.max(...ts.map((t) => t.getBoundingClientRect().bottom)))).toBeLessThanOrEqual(900);
 });
 
-test('forms: a label sits 8 px above its field (the funding search, a readiness field)', async ({ page }) => {
+// WP-180 (moved on purpose): in a joined block the label is inside the cell, right over its value; elsewhere it stays 8 px over its box
+test('forms: a label stands over its field: inside the cell of a joined block, 8 px above a box of its own', async ({ page }) => {
+  const at = (input: Locator) => input.evaluate((i) => {
+    const label = document.querySelector(`label[for="${i.id}"]`)!.getBoundingClientRect();
+    const box = i.closest('.dg-box')!.getBoundingClientRect(); const cell = i.closest('.joined > *')?.getBoundingClientRect();
+    // the whole cell is the field's target: its text starts under the label
+    const text = i.getBoundingClientRect().top + parseFloat(getComputedStyle(i).paddingTop) + (i.closest('.joined') ? parseFloat(getComputedStyle(i.closest('.dg-box')!).paddingTop) : 0);
+    return { gap: Math.round((i.closest('.joined') ? text : box.top) - label.bottom), inside: !!cell && label.top >= cell.top && box.bottom <= cell.bottom + 1 };
+  });
   await visit(page, '/funding', { title: /funding/i, h1: /funding/i });
   if (isMobile(page)) await page.getByRole('button', { name: /^Show filters/ }).click();
-  const gap = (input: Locator) => input.evaluate((i) => {
-    const label = document.querySelector(`label[for="${i.id}"]`)!.getBoundingClientRect();
-    return Math.round(i.parentElement!.getBoundingClientRect().top - label.bottom);
-  });
-  expect(await gap(page.getByRole('search', { name: 'Filter funding calls' }).getByLabel('Search', { exact: true }))).toBe(8);
-  await visit(page, '/readiness/supplier', { title: /supplier/i, h1: 'Supplier profile' });
-  expect(await page.getByLabel('Country where your company is established').evaluate((s) => {
-    const label = document.querySelector(`label[for="${s.id}"]`)!.getBoundingClientRect();
-    return Math.round(s.closest('div.relative')!.getBoundingClientRect().top - label.bottom);
-  })).toBe(8);
+  for (const joined of [
+    await at(page.getByRole('search', { name: 'Filter funding calls' }).getByLabel('Search', { exact: true })),
+    (await visit(page, '/readiness/supplier', { title: /supplier/i, h1: 'Supplier profile' }), await at(page.getByLabel('Country where your company is established'))),
+  ]) {
+    expect(joined.inside, 'label and value in one cell').toBe(true);
+    expect(joined.gap).toBeGreaterThanOrEqual(-1);
+    expect(joined.gap).toBeLessThanOrEqual(8);
+  }
+  await visit(page, '/readiness', { title: /readiness/i, h1: 'Readiness check' });
+  if (isMobile(page)) expect((await at(page.getByLabel('Company name (optional)'))).gap).toBe(8);
 });
 
 test('/funding: a one-line lead, a one-line search hint with the rest behind "What is searched", phone tools as a row of links', async ({ page }) => {
@@ -103,8 +111,7 @@ test('/search: the large page search fills the column, as on home', async ({ pag
   const m = await page.evaluate(() => {
     const header = document.querySelector('main header')!.getBoundingClientRect();
     const input = document.getElementById('page-search')!;
-    const button = input.closest('form')!.querySelector('button[type="submit"]')!.getBoundingClientRect();
-    return { header: header.width, row: Math.max(input.parentElement!.getBoundingClientRect().right, button.right) - input.parentElement!.getBoundingClientRect().left };
+    return { header: header.width, row: input.closest('.joined')!.getBoundingClientRect().width };   // WP-180: field and button are one block
   });
   expect(m.row).toBeGreaterThanOrEqual(m.header - 1);
 });

@@ -232,6 +232,112 @@
   /* F-6/F26: a hairline drawn inside the pill (no change of size): in the light theme the inset fill is the page's own colour, and a chip on
      the page had no visible edge */
   .tag-neutral { @apply bg-surface-inset font-sans font-bold text-ink shadow-[inset_0_0_0_1px_var(--line)]; }
+
+  /*
+   * WP-180: the joined block (components/dg/joined.tsx). One border, cells with their label inside, hairlines between them. The whole cell is
+   * the control's target: the label lies over the top of the control, which fills the cell. Half a pixel on each side makes one line
+   * between two cells and none doubled; the block clips them at its rounded corners unless a panel is open over the page.
+   */
+  .joined { @apply flex flex-wrap rounded-lg border-strong border-input-edge bg-surface; }
+  .joined:not(:has(details.joined-menu[open])) { overflow: hidden; }
+  .joined > * { flex: var(--grow, 1) 1 var(--cell, 200px); min-width: 0; box-shadow: 0 0 0 .5px var(--line); }
+  .joined > .joined-wide { flex-basis: 100%; }
+  .joined > .joined-break { flex: 0 0 100%; height: 0; box-shadow: none; }
+  .joined-cell { @apply flex flex-col justify-center px-[18px] py-3; }
+  .joined-head { @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-surface-inset px-[18px] py-3; }
+  .joined-foot { @apply flex flex-wrap items-center gap-x-4 gap-y-2 px-[18px] py-3.5; }
+  .joined > .joined-action { @apply flex items-center gap-3 p-3; flex: 0 1 auto; }
+  @media (max-width: 639px) {
+    .joined > .joined-action { flex-basis: 100%; }
+    .joined-action > :first-child { flex: 1 1 auto; }
+  }
+  .joined > .dg-field { @apply relative gap-0; }
+  .joined > .dg-field > .dg-label, .joined-label { @apply text-[13px] font-semibold leading-[18px] text-ink-muted; }
+  .joined > .dg-field > .dg-label { @apply pointer-events-none absolute left-[18px] right-[18px] top-3 z-[1] m-0 truncate; }
+  .joined > .dg-field > .dg-box { @apply h-[68px] flex-none rounded-none border-0 bg-transparent p-0 outline-offset-[-4px]; }
+  .joined > .dg-field > .dg-box:focus-within { @apply rounded-md; }
+  .joined > .dg-field > .dg-box > :is(input, select) { @apply px-[18px] pb-2 pt-[30px] font-semibold; }
+  .joined > .dg-field > .dg-box > select { @apply pr-11; }
+  .joined > .dg-field > .dg-box > input::placeholder { font-weight: 500; }
+  .joined > .dg-field > .dg-box > svg:not(.dg-chev) { display: none; }
+  .joined > .dg-field > .dg-area { @apply h-auto min-h-[104px] px-[18px] pb-3 pt-[34px]; }
+  .joined > .dg-field > .dg-help { @apply px-[18px] pb-3; }
+  /* a field in the wrong keeps its red edge: the cell has no border of its own to colour */
+  .joined > .dg-field:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--alert); }
+
+  /* a group of choices as a cell: a row of its own unless it says how wide it is */
+  .joined.joined > fieldset { @apply px-[18px] py-3; flex-basis: var(--cell, 100%); }
+  /* a floated legend is an ordinary child of its fieldset, not a title drawn on the border */
+  .joined > fieldset > .dg-legend, .qrows > fieldset > .dg-legend { float: left; }
+  .joined.joined > fieldset > .dg-legend { @apply mb-1.5; }
+  .joined.joined > fieldset > .dg-hint { @apply mb-2; }
+  .joined > input[type="hidden"], .joined-stack > input[type="hidden"] { display: none; }
+
+  /*
+   * A block with a title strip and joined rows under it (Settings, the readiness check, the supplier profile). `.stack-body` pads what is
+   * text and lets a joined form run from edge to edge; `.qrows` sets one question per row, its answer beside it from md.
+   */
+  .joined-stack { @apply min-w-0 overflow-hidden rounded-lg border-strong border-input-edge bg-surface; }
+  .joined-stack .joined { border: 0; border-radius: 0; }
+  .joined-stack > * + *, .joined-stack > section > details > :not(summary) { border-top: 1px solid var(--line); }
+  .joined-stack > section > details > summary { @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-open-bg px-[18px] py-3 text-open-fg outline-offset-[-4px]; }
+  .joined-stack > section > details:not([open]) > summary { @apply bg-surface text-ink; }
+  .joined-stack > section > details > summary::-webkit-details-marker { display: none; }
+  .stack-body { @apply flex min-w-0 flex-col gap-3.5 py-4; }
+  .stack-body.stack-body > * { padding-inline: 18px; }
+  .stack-body.stack-body > .list-disc { padding-left: 38px; }
+  .stack-body.stack-body > form:has(> .joined) { padding: 0; border-block: 1px solid var(--line); }
+  .stack-body.stack-body > form:has(> .joined):first-child { margin-top: -16px; border-top: 0; }
+  .stack-body.stack-body > form:has(> .joined):last-child { margin-bottom: -16px; border-bottom: 0; }
+  .stack-body.stack-body > form:has(> .joined) + form:has(> .joined) { margin-top: -15px; }
+  .qrows.qrows > * { @apply px-[18px] py-4; border-width: 0; border-radius: 0; }
+  .qrows > fieldset > .dg-hint { margin-bottom: 8px; }
+  .qrows.qrows > * + * { border-top: 1px solid var(--line); }
+  @media (min-width: 768px) {
+    :is(.qrows, .qrows > .qrow) > :is(.dg-field, fieldset) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); grid-template-rows: auto auto auto 1fr; column-gap: 32px; row-gap: 0; }
+    .qrows > fieldset > .dg-legend { margin-bottom: 4px; }
+    :is(.qrows, .qrows > .qrow) > :is(.dg-field, fieldset) > * { grid-column: 1; }
+    :is(.qrows, .qrows > .qrow) > .dg-field > .dg-label { margin-bottom: 4px; }
+    :is(.qrows, .qrows > .qrow) > .dg-field > .dg-box { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+    .qrows > fieldset > .dg-opts { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  }
+
+  /* the label and the value stand at the height a field beside it has them */
+  .joined-menu > summary > span > .joined-label { margin-bottom: 3px; padding-top: 1px; }
+  .joined-menu > summary { @apply flex h-[68px] cursor-pointer list-none items-center justify-between gap-2 px-[18px] outline-offset-[-4px]; }
+  .joined-menu > summary::-webkit-details-marker { display: none; }
+  .joined-menu > summary:hover { @apply bg-surface-inset; }
+  .joined-panel { @apply border-t border-line px-[18px] py-4; }
+  @media (min-width: 1024px) {
+    .joined-menu { position: relative; }
+    .joined-panel {
+      @apply absolute left-0 top-[calc(100%+6px)] z-30 rounded-lg border-strong border-ink bg-surface p-5;
+      width: 340px; max-width: calc(100vw - 32px); max-height: min(560px, 70vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    }
+    .joined-panel-wide { width: 560px; }
+  }
+
+  /* A question with a few short answers: the native radio lies over its label, invisible, and the label shows its state. */
+  .seg { @apply flex min-w-0 flex-wrap gap-1 rounded-md bg-surface-inset p-1; box-shadow: inset 0 0 0 1px var(--line); }
+  .seg > label { @apply relative flex flex-auto cursor-pointer; }
+  .seg input { @apply absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-[10px] opacity-0; }
+  .seg span { @apply flex min-h-11 w-full items-center justify-center rounded-[10px] px-3 py-1.5 text-center text-small font-semibold text-ink transition-colors duration-dg; }
+  .seg > label:hover span { @apply bg-surface; }
+  .seg input:checked + span { @apply bg-primary font-bold text-on-primary; }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .seg input:disabled + span { @apply cursor-not-allowed text-ink-muted; }
+
+  .switch { @apply relative flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-body; }
+  .switch > input { @apply absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0; }
+  .switch-track { @apply relative h-[26px] w-[46px] flex-none rounded-pill border-strong border-input-edge bg-surface-inset transition-colors duration-dg; }
+  .switch-track::after { @apply absolute left-[3px] top-1/2 size-4 -translate-y-1/2 rounded-pill transition-transform duration-dg; content: ""; background: var(--input-edge); }
+  .switch > input:checked + .switch-track { @apply border-primary bg-primary; }
+  .switch > input:checked + .switch-track::after { background: var(--on-primary); transform: translate(20px, -50%); }
+  .switch > input:focus-visible + .switch-track { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .switch > input:disabled + .switch-track { opacity: .45; }
+  @media (forced-colors: active) {
+    .seg input:checked + span, .switch > input:checked + .switch-track { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  }
 }
 
 /*

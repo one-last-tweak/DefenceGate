@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getMarketStats } from '@/lib/api';
@@ -123,21 +124,22 @@ export default async function MarketPage({ searchParams }: Props) {
     : [];
   const yearOptions = Array.from({ length: thisYear - MARKET_FIRST_YEAR + 1 }, (_, i) => String(thisYear - i)).map((y) => ({ value: y, label: y }));
   const selectors = (
-    <form method="get" action="/market" role="search" aria-label="Choose the year and the country" className="flex flex-col gap-4 rounded-lg border border-transparent bg-surface p-5 sm:flex-row sm:flex-wrap sm:items-end">
-      <Select name={PARAM.year} label="Year of publication" placeholder="Last 12 months (moves daily)" defaultValue={filters.year ? String(filters.year) : ''}
-        className="sm:min-w-56" options={yearOptions} />
-      <Select name={PARAM.country} label="Buyer country" placeholder="All countries" defaultValue={filters.country ?? ''} className="sm:min-w-56"
+    <form method="get" action="/market" role="search" aria-label="Choose the year and the country">
+      <Joined>
+      <Select name={PARAM.year} label="Year of publication" placeholder="Last 12 months (moves daily)" className="[--cell:280px]" defaultValue={filters.year ? String(filters.year) : ''} options={yearOptions} />
+      <Select name={PARAM.country} label="Buyer country" placeholder="All countries" defaultValue={filters.country ?? ''}
         options={Object.entries(BUYER_COUNTRIES).map(([code, name]) => ({ value: code, label: `${name} (${code})` }))} />
       {/* WP-89: the market of one's own products (the tender list's CPV reading) */}
-      <TextInput name={PARAM.cpv} maxLength={200} label="CPV code (optional)" placeholder="For example 343 or 34320000" className="sm:min-w-56"
+      <TextInput name={PARAM.cpv} maxLength={200} label="CPV code (optional)" placeholder="For example 343"
         defaultValue={filters.cpv?.join(', ') ?? ''} />
       {/* WP-112 (p06: transport in the Netherlands, 17 here and 137 in the tender list): what is counted */}
-      <Select name="scope" label="What is counted" defaultValue={filters.scope ?? ''} className="sm:min-w-56"
+      <Select name="scope" label="What is counted" className="[--cell:215px]" defaultValue={filters.scope ?? ''}
         options={[{ value: '', label: SCOPE_CHOICES.core.label }, { value: 'relevant', label: `${SCOPE_CHOICES.relevant.label} (with a country or a code)` }]} />
-      <div className="flex items-center gap-3">
+      <JoinedAction>
         <Button type="submit" variant="secondary">Apply</Button>
         <Link href="/market" className="inline-flex min-h-11 items-center text-small font-bold">Clear</Link>
-      </div>
+      </JoinedAction>
+      </Joined>
     </form>
   );
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Market overview', href: '/market' }];

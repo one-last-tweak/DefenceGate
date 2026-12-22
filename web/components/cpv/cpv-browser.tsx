@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { TextInput } from '../dg/form';
+import { Joined } from '../dg/joined';
 import { EmptyState } from '../dg/feedback';
 import { Card, ROW_HOVER } from '../dg/card';
 import { cpvPrefix, cpvSearch, type CpvSection } from '@/lib/cpv';
@@ -54,8 +55,8 @@ export function CpvBrowser({ sections }: { sections: CpvSection[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div role="search" className="flex max-w-form flex-col gap-2">
-        <TextInput search label="Search by code or words" placeholder="For example 3530 or ammunition" value={query}
-          onChange={(e) => setQuery(e.target.value)} aria-controls={resultsId} autoComplete="off" />
+        <Joined><TextInput search label="Search by code or words" placeholder="For example 3530 or ammunition" value={query}
+          onChange={(e) => setQuery(e.target.value)} aria-controls={resultsId} autoComplete="off" /></Joined>
         <p className="m-0 text-small text-ink-muted" aria-live="polite">
           {!filtering ? 'Type digits to match the start of a code, or words to match the title.'
             : full ? `${count === FULL_SHOWN ? `The first ${FULL_SHOWN}` : count} ${count === 1 ? 'code matches' : 'codes match'} in the full CPV vocabulary.${count === FULL_SHOWN ? ' Add a word or more digits to narrow the list.' : ''}`

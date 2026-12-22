@@ -71,7 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {skip}
-      <div className="page py-4 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="page py-4 lg:grid lg:grid-cols-[288px_minmax(0,1fr)] lg:items-start lg:gap-12">
         {/* WP-150 (React error #418 on /app, found at 375 px on 27 Oct 2026, at 1280 px too: about 1 load in 5). The server payload comes
             in pieces at the end of the page, and a large part of it (the page under <main>, <main> itself under this div) is a separate
             piece referred to from its parent. When React began hydrating before such a piece had arrived, it paused while reading the

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pace, visit } from './helpers';
+import { openMenu, pace, visit } from './helpers';
 
 /**
  * The weekly digest (/digest, /digest/[week], /digest.atom) and the funding checks of WP-31 (cascade filter, calendar
@@ -8,12 +8,6 @@ import { pace, visit } from './helpers';
  */
 
 const hasIssue = async (page: Page) => (await page.locator('#numbers').count()) > 0;
-
-/** Below the `lg` breakpoint the filters sit behind a "Filters" button; open it so the controls are on screen. */
-async function openFilters(page: Page) {
-  const button = page.getByRole('button', { name: /^(Show|Hide) filters/ });
-  if (await button.isVisible() && (await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-}
 
 test('/digest: the latest issue with its sections, or the honest statement that there is none', async ({ page }) => {
   await visit(page, '/digest', { title: /weekly digest/i, h1: 'Weekly digest' });
@@ -92,7 +86,7 @@ test('/digest.atom is an Atom feed with one entry per week, answers conditional 
 
 test('/funding: the cascade filter travels in the URL, is counted, and every call it lists wears the badge', async ({ page }) => {
   await visit(page, '/funding?status=all&cascade=true', { title: /funding/i, h1: /funding/i });
-  await openFilters(page);
+  await openMenu(page, 'Who may apply');
   const box = page.getByLabel(/^Only calls with cascade funding/);
   await expect(box).toBeChecked();
   const cards = page.locator('article');
@@ -103,7 +97,7 @@ test('/funding: the cascade filter travels in the URL, is counted, and every cal
   // Un-checking it lists the calls again without the filter.
   await box.uncheck();
   await page.waitForURL((u) => !u.searchParams.has('cascade'));
-  await openFilters(page);
+  await openMenu(page, 'Who may apply');
   await expect(page.getByLabel(/^Only calls with cascade funding/)).not.toBeChecked();
   await expect(page.getByLabel(/^Only calls with cascade funding \(\d+\)$/)).toBeVisible();
   await pace(page);

@@ -6,6 +6,7 @@ import { confirmTotp, startTotp, stopTotp, type TotpState } from '@/app/(app)/ap
 import { Button } from '../dg/button';
 import { TextInput } from '../dg/form';
 import { Icon } from '../dg/icon';
+import { Joined, JoinedFoot } from '../dg/joined';
 
 const initial: TotpState = { status: 'idle' };
 const ERRORS: Partial<Record<TotpState['status'], string>> = {
@@ -18,7 +19,7 @@ const ERRORS: Partial<Record<TotpState['status'], string>> = {
 function Alert({ status }: { status: TotpState['status'] }) {
   const text = ERRORS[status];
   if (!text) return null;
-  return <p role="alert" className="m-0 flex items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{text}</p>;
+  return <p role="alert" className="joined-wide m-0 flex px-[18px] py-3 items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{text}</p>;
 }
 
 const Password = () => (
@@ -46,12 +47,14 @@ export function TotpSettings({ enabled }: { enabled: boolean }) {
 
   if (enabled) {
     return (
-      <form action={stopTotp} className="flex max-w-form flex-col gap-4">
-        <p className="m-0 text-body text-ink-muted">On. Signing in asks for a code from your authenticator app, or a recovery code.</p>
+      <form action={stopTotp}>
+<Joined>
+        <p className="joined-wide joined-cell m-0 block text-body text-ink-muted">On. Signing in asks for a code from your authenticator app, or a recovery code.</p>
         <Password />
         <TextInput name="code" autoComplete="one-time-code" maxLength={32} required
           label="A code from your authenticator app, or a recovery code" />
-        <div><Button type="submit" variant="secondary">Turn off two-step sign-in</Button></div>
+        <JoinedFoot><Button type="submit" variant="secondary">Turn off two-step sign-in</Button></JoinedFoot>
+</Joined>
       </form>
     );
   }
@@ -60,27 +63,31 @@ export function TotpSettings({ enabled }: { enabled: boolean }) {
   if (shown.status === 'setup' && shown.secret && shown.uri) {
     const grouped = shown.secret.replace(/(.{4})/g, '$1 ').trim();
     return (
-      <form action={confirm} className="flex max-w-form flex-col gap-4">
-        <p className="m-0 text-body text-ink-muted">
+      <form action={confirm}>
+<Joined>
+        <p className="joined-wide joined-cell m-0 block text-body text-ink-muted">
           1. In your authenticator app, add an account with this key (or <a href={shown.uri} className="font-semibold">open it in the app</a> on this device):
         </p>
-        <p className="m-0 break-all rounded-md bg-surface-inset px-3 py-2 font-mono text-mono" aria-label="Key">{grouped}</p>
+        <p className="joined-wide m-0 break-all bg-surface-inset px-[18px] py-3 font-mono text-mono" aria-label="Key">{grouped}</p>
         <TextInput name="code" autoComplete="one-time-code" inputMode="numeric" maxLength={32} required
           label="2. The six-digit code the app shows" />
         <Alert status={done.status} />
-        <div><Button type="submit" disabled={confirming}>{confirming ? 'Checking' : 'Turn on two-step sign-in'}</Button></div>
+        <JoinedFoot><Button type="submit" disabled={confirming}>{confirming ? 'Checking' : 'Turn on two-step sign-in'}</Button></JoinedFoot>
+</Joined>
       </form>
     );
   }
 
   return (
-    <form action={start} className="flex max-w-form flex-col gap-4">
-      <p className="m-0 text-body text-ink-muted">
+    <form action={start}>
+<Joined>
+      <p className="joined-wide joined-cell m-0 block text-body text-ink-muted">
         Off. With it on, signing in asks for your password and a code from an authenticator app on your phone.
       </p>
       <Password />
       <Alert status={setup.status} />
-      <div><Button type="submit" variant="secondary" disabled={starting}>{starting ? 'Checking' : 'Set up two-step sign-in'}</Button></div>
+      <JoinedFoot><Button type="submit" variant="secondary" disabled={starting}>{starting ? 'Checking' : 'Set up two-step sign-in'}</Button></JoinedFoot>
+</Joined>
     </form>
   );
 }

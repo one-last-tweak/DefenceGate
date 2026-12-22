@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { visit } from './helpers';
+import { openMenu, visit } from './helpers';
 
 /**
  * WP-121 (verification round 6, 25 October 2026, docs/verification/round6/wp121-selfcheck.md): 17 homepage and site fixes. Evidence:
@@ -308,19 +308,17 @@ test('16: an old address of a notice that left the scope says what it was; one w
 
 // ---------------------------------------------------------------- 17. a short filter column
 
-test('17: the tenders filter column folds its long groups; the chosen ones stay in sight; the scope note uses the labels', async ({ page }) => {
+test('17: the tenders filters fold their long groups; the chosen ones stay in sight; the scope note uses the labels', async ({ page }) => {
   test.skip(isMobile(page), 'the filters fold away on a phone');
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, '/tenders?country=SE,PT', { title: /tenders/i, h1: 'Tenders' });
   const form = page.getByRole('search', { name: 'Filter tenders' });
-  // 2,450 px on the demo build with two countries chosen (the product groups 460 px, the countries 305 px); the production column was
-  // ~3,500 px (p01). The bound leaves room for the scope counts' words.
-  const height = await form.evaluate((f) => f.getBoundingClientRect().height);
-  expect(height, 'the filter column').toBeLessThan(2600);
-  for (const [group, most] of [['[data-cpv-presets]', 520], ['details:has(> summary:has-text("Buyer country"))', 360]] as const) {
-    expect(await form.locator(group).first().evaluate((e) => e.getBoundingClientRect().height), group).toBeLessThan(most);
-  }
-  const country = form.locator('details', { hasText: 'Buyer country' }).first();
+  // WP-180 (moved on purpose): the column is a bar of menus; the page keeps its height and an open menu fits a 900 px screen
+  expect(await form.evaluate((f) => f.getBoundingClientRect().height), 'the filter bar').toBeLessThan(260);
+  await openMenu(page, 'Product');
+  expect(await form.locator('[data-cpv-presets]').evaluate((e) => e.getBoundingClientRect().height), 'the product groups').toBeLessThan(520);
+  await openMenu(page, 'Buyer country');
+  const country = form.locator('details.joined-menu', { has: page.locator(':scope > summary', { hasText: 'Buyer country' }) });
   for (const c of ['SE', 'PT']) await expect(country.locator(`input[value="${c}"]`)).toBeVisible();
   const all = country.locator('[data-show-all] > summary');
   await expect(all).toHaveText(/^Show all \d+ countries/);
@@ -333,6 +331,7 @@ test('17: the tenders filter column folds its long groups; the chosen ones stay 
   const presets = page.locator('[data-cpv-presets]');
   await expect(presets.locator('[data-preset-group="goods"] [data-show-all] > summary')).toHaveText(/^Show all 9 goods groups/);   // the folded "Show fewer" is in its text too
   await visit(page, '/tenders?cpv=345,355,5064,50241', { title: /tenders/i, h1: 'Tenders' });
+  await openMenu(page, 'Product');
   await expect(page.locator('[data-cpv-presets] a[aria-current="true"]')).toBeVisible();
   await expect(page.locator('[data-cpv-presets] a[aria-current="true"]')).toHaveText('Ships and naval');
   // the note says the labels' words

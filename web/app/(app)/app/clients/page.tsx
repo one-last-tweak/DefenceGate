@@ -1,3 +1,4 @@
+import { Joined, JoinedFoot } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
@@ -22,11 +23,9 @@ function Fields({ c }: { c?: ClientProfile }) {
   return (
     <>
       <TextInput name="name" label="Company name" required maxLength={120} defaultValue={c?.name} />
-      <div className="grid gap-4 sm:grid-cols-[120px_minmax(0,1fr)]">
         <TextInput name="country" label="Country" maxLength={2} defaultValue={c?.country ?? ''} hint="Two letters: DE, ES" />
         <TextInput name="cpv" label="CPV codes" maxLength={400} defaultValue={c?.cpvCodes.join(', ')} hint="2 to 8 digits each, separated by commas; at most 20" />
-      </div>
-      <Textarea name="note" label="Note (up to 500 characters)" maxLength={500} rows={3} defaultValue={c?.note ?? ''} className="min-w-0" />
+      <Textarea name="note" label="Note (up to 500 characters)" maxLength={500} rows={3} defaultValue={c?.note ?? ''} className="[--cell:100%]" />
     </>
   );
 }
@@ -49,10 +48,12 @@ export default async function ClientsPage({ searchParams }: Props) {
         </p>
       ) : state.items.length < state.limit ? (
         <Block id="new" title="Add a client" aside={<span className="font-mono text-mono text-ink-muted">{state.items.length} of {state.limit}</span>}>
-          <form action={addClient} className="flex max-w-form flex-col gap-4" data-client-new>
-            <p className="m-0 text-small text-ink-muted">{HINT}</p>
+          <form action={addClient} data-client-new>
+<Joined>
+            <p className="joined-wide joined-cell m-0 text-small text-ink-muted">{HINT}</p>
             <Fields />
-            <div><Button type="submit">Add client</Button></div>
+            <JoinedFoot><Button type="submit">Add client</Button></JoinedFoot>
+</Joined>
           </form>
         </Block>
       ) : (
@@ -78,10 +79,12 @@ export default async function ClientsPage({ searchParams }: Props) {
               )}
               {state.allowed && (
                 <Details summary="Edit this client">
-                  <form action={saveClient} className="flex max-w-form flex-col gap-4 text-body text-ink">
+                  <form action={saveClient}>
+<Joined>
                     <input type="hidden" name="id" value={c.id} />
                     <Fields c={c} />
-                    <div><Button type="submit" variant="secondary">Save changes</Button></div>
+                    <JoinedFoot><Button type="submit" variant="secondary">Save changes</Button></JoinedFoot>
+</Joined>
                   </form>
                 </Details>
               )}

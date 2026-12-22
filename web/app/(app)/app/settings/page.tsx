@@ -1,3 +1,4 @@
+import { Joined, JoinedFoot } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
@@ -32,9 +33,11 @@ export default async function SettingsPage({ searchParams }: Props) {
       {at !== 'delete' && at !== 'report-name' && <Notice code={n} />}
 
       <Block id="profile" title="Profile" aside={<span className="max-w-full truncate text-small text-ink-muted">{me.email}</span>}>
-        <form action={saveSettings} className="flex max-w-form flex-col gap-6">
+        <form action={saveSettings}>
+<Joined>
           <ProfileFields profile={me.profile} />
-          <div><Button type="submit">Save profile</Button></div>
+          <JoinedFoot><Button type="submit">Save profile</Button></JoinedFoot>
+</Joined>
         </form>
       </Block>
 
@@ -52,30 +55,36 @@ export default async function SettingsPage({ searchParams }: Props) {
       {me.features.includes('branded_reports') && (
         <Block id="report-name" title="Name on reports">
           {at === 'report-name' && <Notice code={n} />}
-          <form action={saveReportName} className="flex max-w-form flex-col gap-4" data-report-name-form>
+          <form action={saveReportName} data-report-name-form>
+<Joined>
             <TextInput name="reportName" label="Name on reports" defaultValue={me.profile.reportName ?? ''} maxLength={80}
               hint="Printed in the head of your company reports, beside our logo: your firm's name, for example. Plain text, at most 80 characters; leave empty to print none." />
-            <div><Button type="submit">Save name</Button></div>
+            <JoinedFoot><Button type="submit">Save name</Button></JoinedFoot>
+</Joined>
           </form>
           {/* WP-162: the logo on the cover of the "Who to sell to" reports, instead of ours */}
-          <form action={saveReportLogo} className="flex max-w-form flex-col gap-4" data-report-logo-form>
+          <form action={saveReportLogo} data-report-logo-form>
+<Joined>
             <TextInput name="logo" type="file" accept="image/png,image/jpeg" label="Logo on supplier reports (optional)"
               hint="Printed on the cover of your “Who to sell to” reports instead of ours: a PNG or JPEG of at most 10 KB." />
-            <div className="flex flex-wrap gap-3">
+            <JoinedFoot>
               <Button type="submit" variant="secondary">Upload logo</Button>
               <Button type="submit" variant="secondary" formAction={deleteReportLogo}>Remove logo</Button>
-            </div>
+            </JoinedFoot>
+</Joined>
           </form>
         </Block>
       )}
 
       <Block id="password" title="Password">
         {me.hasPassword ? (
-          <form action={changeMyPassword} className="flex max-w-form flex-col gap-4">
+          <form action={changeMyPassword}>
+<Joined>
             <TextInput name="currentPassword" type="password" autoComplete="current-password" maxLength={1024} required label="Current password" />
             <TextInput name="newPassword" type="password" autoComplete="new-password" minLength={12} maxLength={128} required
               label="New password" hint="At least 12 characters. A few unrelated words are long and easy to remember. Every other browser is signed out." />
-            <div><Button type="submit" variant="secondary">Change password</Button></div>
+            <JoinedFoot><Button type="submit" variant="secondary">Change password</Button></JoinedFoot>
+</Joined>
           </form>
         ) : (
           <p className="m-0 max-w-prose text-body text-ink-muted">
@@ -150,13 +159,15 @@ export default async function SettingsPage({ searchParams }: Props) {
           Creem, which sold the plan, keeps its invoices and payment records as the law requires.
         </p>
         {at === 'delete' && <Notice code={n} />}
-        <form action={deleteAccount} className="flex max-w-form flex-col gap-4">
+        <form action={deleteAccount}>
+<Joined>
           <TextInput name="confirm" type="email" autoComplete="off" required maxLength={254}
             label="Type your e-mail address to confirm" hint="The same address you sign in with." />
           {me.hasPassword && (
             <TextInput name="password" type="password" autoComplete="current-password" required maxLength={1024} label="Account password" />
           )}
-          <div><Button type="submit" variant="secondary" className="border-alert text-alert">Delete my account</Button></div>
+          <JoinedFoot><Button type="submit" variant="secondary" className="border-alert text-alert">Delete my account</Button></JoinedFoot>
+</Joined>
         </form>
       </Block>
     </>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BLOCK_WIDTHS, paragraphsNarrowerThanBlock, paragraphsOutsideFrame, visit } from './helpers';
+import { BLOCK_WIDTHS, openMenu, paragraphsNarrowerThanBlock, paragraphsOutsideFrame, visit } from './helpers';
 
 /**
  * Page-level layout of the record and list pages (WP-47, docs/verification/product/wp47-selfcheck.md): a call and a tender page with a
@@ -77,49 +77,54 @@ test('a buyer page says how notices are classified once, not on each of its card
   expect(await page.getByText(/^Listed by our automatic rules/).count()).toBe(1);
 });
 
-test('the filter column folds into groups, keeps every filter, and stays on screen from 1024 px', async ({ page }) => {
+// WP-180 (owner's choice of the joined design, moved on purpose): the filters are one bar over the results, not a sticky column at their
+// left. What the column was for is checked on the bar: short, every filter kept, the choices folded into menus, targets of 32 px.
+test('the filter bar folds its choices into menus, keeps every filter, and stands over the results in one short block', async ({ page }) => {
   await visit(page, '/tenders', { title: /tenders/i, h1: 'Tenders' });
+  const form = page.getByRole('search', { name: 'Filter tenders' });
   if (isMobile(page)) {
     const button = page.getByRole('button', { name: /^Show filters/ });
     await expect(button).toBeVisible();
     await button.click();
     await expect(page.getByRole('button', { name: /^Hide filters/ })).toBeVisible();
+  } else {
+    const [bar, results] = [(await form.boundingBox())!, (await page.locator('#results').boundingBox())!];
+    expect(bar.height, 'the filter bar').toBeLessThanOrEqual(260);
+    expect(bar.y + bar.height, 'the bar is over the results').toBeLessThanOrEqual(results.y + 1);
+    expect(Math.abs(bar.width - results.width), 'and as wide').toBeLessThanOrEqual(2);
   }
-  const form = page.getByRole('search', { name: 'Filter tenders' });
-  const groups = form.locator('details');
-  expect(await groups.count(), 'the filter groups').toBeGreaterThanOrEqual(4);
-  // WP-90 (owner-approved change): the country list is open on /tenders, an analyst's first filter; it still folds, and a closed group is
-  // still submitted.
-  const country = form.locator('details', { hasText: 'Buyer country' });
-  expect(await country.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
+  expect(await form.locator('details.joined-menu').count(), 'the filter menus').toBeGreaterThanOrEqual(4);
+  const country = await openMenu(page, 'Buyer country');
   expect(await country.locator('input[type=checkbox]').count(), 'every country stays a filter').toBeGreaterThanOrEqual(20);
   await expect(country.locator('input[type=checkbox]').first()).toBeVisible();
-  await country.locator(':scope > summary').click();   // WP-121: the group's own summary (its "Show all" has one too)
-  expect(await country.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(false);
-  await country.locator(':scope > summary').click();   // WP-121: the group's own summary (its "Show all" has one too)
   // Every option row of a filter is at least 32 px high (a checkbox or radio label is the target).
-  const sizes = await form.evaluate((f) => [...f.querySelectorAll('label:has(input[type=checkbox]), label:has(input[type=radio])')]
-    .filter((l) => l.getBoundingClientRect().height > 0).map((l) => Math.round(l.getBoundingClientRect().height)));
+  const rows = () => form.evaluate((f) => [...f.querySelectorAll('label:has(input[type=checkbox]), label:has(input[type=radio])')]
+    .filter((l) => (l as HTMLElement).checkVisibility()).map((l) => Math.round(l.getBoundingClientRect().height)));
+  const sizes = await rows();
   expect(sizes.length).toBeGreaterThan(5);
+  // one menu at a time; its rows are targets too
+  await openMenu(page, 'Status and scope');
+  await expect(country).not.toHaveAttribute('open', '');
+  sizes.push(...await rows());
   expect(Math.min(...sizes), 'option rows are at least 32 px high').toBeGreaterThanOrEqual(32);
   if (!isMobile(page)) {
-    const col = await page.evaluate(() => {
-      const f = document.querySelector('main form[role=search]')!;
-      let e: HTMLElement | null = f.parentElement;
-      while (e && getComputedStyle(e).position !== 'sticky') e = e.parentElement;
-      return e ? { pos: getComputedStyle(e).position, top: getComputedStyle(e).top } : null;
-    });
-    expect(col?.pos, 'the filter column is sticky').toBe('sticky');
+    // the keyboard closes a menu and is not lost
+    await page.keyboard.press('Escape');
+    await expect(form.locator('details.joined-menu[open]')).toHaveCount(0);
+    await expect(form.locator('summary', { hasText: 'Status and scope' })).toBeFocused();
+    // and so does a press outside it
+    await openMenu(page, 'Deadline');
+    await page.locator('h1').click();
+    await expect(form.locator('details.joined-menu[open]')).toHaveCount(0);
   }
 });
 
 test('the funding filters fold too, and the cascade and Ukraine filters stay in reach', async ({ page }) => {
   await visit(page, '/funding', { title: /funding/i, h1: /funding/i });
-  if (isMobile(page)) await page.getByRole('button', { name: /^Show filters/ }).click();
-  const form = page.getByRole('search', { name: 'Filter funding calls' });
-  await expect(form.getByLabel(/^Only calls with cascade funding/)).toBeVisible();
-  await expect(form.getByLabel(/^Only calls open to Ukraine/)).toBeVisible();
-  const height = await form.evaluate((f) => f.getBoundingClientRect().height);
+  const menu = await openMenu(page, 'Who may apply');   // WP-180: they are choices of this menu
+  await expect(menu.getByLabel(/^Only calls with cascade funding/)).toBeVisible();
+  await expect(menu.getByLabel(/^Only calls open to Ukraine/)).toBeVisible();
+  const height = await page.getByRole('search', { name: 'Filter funding calls' }).evaluate((f) => f.getBoundingClientRect().height);
   expect(height, 'the folded filter form (2,100 px before)').toBeLessThanOrEqual(1700);
 });
 

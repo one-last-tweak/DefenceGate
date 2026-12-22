@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { dataOrNull, listApiKeys } from '@/lib/account';
@@ -58,10 +59,12 @@ export default async function KeysPage({ searchParams }: Props) {
                     {' '}{k.lastUsedAt ? `last used ${formatStamp(k.lastUsedAt)}` : 'never used'} · {k.requestsToday.toLocaleString('en-GB')} {k.requestsToday === 1 ? 'request' : 'requests'} today
                   </p>
                   {!k.revokedAt && !expired && (
-                    <form action={endApiKey} className="flex flex-wrap items-end gap-3">
+                    <form action={endApiKey}>
+                      <Joined>
                       <input type="hidden" name="id" value={k.id} />
-                      <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required label="Your password" className="max-w-form" />
-                      <Button type="submit" variant="secondary">Revoke this key</Button>
+                      <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required label="Your password" />
+                      <JoinedAction><Button type="submit" variant="secondary">Revoke this key</Button></JoinedAction>
+                      </Joined>
                     </form>
                   )}
                 </li>

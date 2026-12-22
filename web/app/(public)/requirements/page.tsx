@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
@@ -117,9 +118,11 @@ export default async function RequirementsPage({ searchParams }: Props) {
       lead="The codes, registrations, certificates and licences a company needs to take part, and the eligibility rules: open one for who issues it, its cost and time, and its source."
     >
       {failed && <ErrorState title="The catalogue could not be loaded" retryHref="/requirements" />}
-      <form method="get" action="/requirements" aria-label="Who issues them in your country" className="flex flex-wrap items-end gap-3">
-        <Select name="country" label="Who issues them in your country" placeholder="Choose a country" options={COUNTRIES} defaultValue={country} className="w-72" />
-        <button type="submit" className="inline-flex min-h-11 items-center rounded-pill border-strong border-ink bg-surface px-5 text-small font-bold text-ink">Apply</button>
+      <form method="get" action="/requirements" aria-label="Who issues them in your country" className="max-w-form">
+        <Joined>
+        <Select name="country" label="Who issues them in your country" placeholder="Choose a country" options={COUNTRIES} defaultValue={country} />
+        <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+        </Joined>
       </form>
       {items.length > 0 && <JsonLd data={list} />}
       {country && elsewhere > 0 && (

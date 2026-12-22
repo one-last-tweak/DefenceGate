@@ -1,3 +1,4 @@
+import { Joined, JoinedFoot } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -21,12 +22,14 @@ export default async function WelcomePage({ searchParams }: Props) {
     <>
       <AppHeader title="Welcome" lead="Five choices, about a minute. The defaults are fine and you can change all of them later in Settings." />
       <Notice code={n} />
-      <form action={saveWelcome} className="flex max-w-form flex-col gap-6 rounded-lg border border-transparent bg-surface p-5 sm:p-7">
+      <form action={saveWelcome}>
+        <Joined>
         <ProfileFields profile={me.profile} />
-        <div className="flex flex-wrap items-center gap-3">
+        <JoinedFoot>
           <Button type="submit">Save and continue</Button>
           <Link href="/app" className="inline-flex min-h-11 items-center text-small font-bold">Skip for now</Link>
-        </div>
+        </JoinedFoot>
+        </Joined>
       </form>
     </>
   );

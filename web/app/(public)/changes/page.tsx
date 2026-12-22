@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -90,16 +91,17 @@ export default async function ChangesPage({ searchParams }: Props) {
   );
   const country = filters.country?.[0] ?? '';
   const filterForm = (
-    <form method="get" action="/changes" role="search" aria-label="Filter changes" className="flex flex-col gap-4 rounded-lg border border-transparent bg-surface p-5 sm:flex-row sm:flex-wrap sm:items-end">
-      <Select name={PARAM.country} label="Buyer country" placeholder="All countries" defaultValue={country} className="sm:min-w-56"
+    <form method="get" action="/changes" role="search" aria-label="Filter changes">
+      <Joined className="[--cell:300px]">
+      <Select name={PARAM.country} label="Buyer country" placeholder="All countries" defaultValue={country}
         options={Object.entries(BUYER_COUNTRIES).map(([code, name]) => ({ value: code, label: `${name} (${code})` }))} />
       <Select name={PARAM.scope} label="What to include" placeholder={SCOPE_CHOICES.relevant.label} defaultValue={filters.scope ?? ''}
-        className="sm:min-w-72" options={SCOPE_OPTIONS} />
+        options={SCOPE_OPTIONS} />
       {/* WP-87: the tender list's search and CPV filter, read by the API as the list reads them */}
-      <TextInput search name={PARAM.q} maxLength={MAX_QUERY_LENGTH} label="Search" placeholder="Title, buyer or number" defaultValue={filters.q ?? ''} className="sm:min-w-56" />
-      <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 35" defaultValue={filters.cpv?.join(', ') ?? ''} className="sm:min-w-40" />
+      <TextInput search name={PARAM.q} maxLength={MAX_QUERY_LENGTH} label="Search" placeholder="Title, buyer or number" defaultValue={filters.q ?? ''} />
+      <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 35" defaultValue={filters.cpv?.join(', ') ?? ''} />
       {/* WP-90: one kind of change, where the archive's lines tell it */}
-      <Select name="kind" label="Kind of change" placeholder="Every change" defaultValue={filters.kind ?? ''} className="sm:min-w-56" options={KIND_OPTIONS} />
+      <Select name="kind" label="Kind of change" placeholder="Every change" defaultValue={filters.kind ?? ''} options={KIND_OPTIONS} />
       {/* the list's other filters this page came with (deadline and value range, defence goods) travel with the form */}
       {[...new URLSearchParams(toTenderQuery({
         goods: filters.goods, deadlineFrom: filters.deadlineFrom, deadlineTo: filters.deadlineTo,
@@ -108,12 +110,12 @@ export default async function ChangesPage({ searchParams }: Props) {
       {/* WP-90: a subscription's own filters (main code only, the status) travel too */}
       {filters.cpvMain && <input type="hidden" name={PARAM.cpvMain} value="true" />}
       {filters.status && <input type="hidden" name={PARAM.status} value={filters.status} />}
-      <Select name="week" label="Period" placeholder="The last 14 days" defaultValue={filters.week ?? ''} className="sm:min-w-64" options={periods} />
-
-      <div className="flex items-center gap-3">
+      <Select name="week" label="Period" placeholder="The last 14 days" defaultValue={filters.week ?? ''} options={periods} />
+      <JoinedAction>
         <Button type="submit" variant="secondary">Apply</Button>
         <Link href="/changes" className="inline-flex min-h-11 items-center text-small font-bold">Clear</Link>
-      </div>
+      </JoinedAction>
+      </Joined>
     </form>
   );
   // A week outside the archive, or not yet ended, is a 404 of the API: not a fault of the list.

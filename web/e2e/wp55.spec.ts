@@ -55,7 +55,9 @@ test('form-field borders reach 3:1 and the placeholder 4.5:1, light and dark', a
   for (const saved of ['light', 'dark']) {
     const { page, context } = await open(browser, 'light', saved, '/tenders');
     const m = await page.evaluate(() => {
-      const box = document.querySelector('main input[type="search"], main input[type="text"]')!.closest('div,span') as HTMLElement;
+      // WP-180: a field of a joined block is bounded by the block's own edge
+      const field = document.querySelector('main input[type="search"], main input[type="text"]')!;
+      const box = (field.closest('.joined') ?? field.closest('div,span')) as HTMLElement;
       const input = box.querySelector('input') as HTMLInputElement;
       const bg = (el: Element | null): string => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') return c; } return 'rgb(255, 255, 255)'; };
       const cs = getComputedStyle(box);

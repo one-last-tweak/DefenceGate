@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import { PLANS_FROM } from '@/lib/plans';
 import Link from 'next/link';
@@ -124,14 +125,16 @@ function FundingItem({ r }: { r: FundingRow }) {
 
 function Filters({ f }: { f: SignalFilters }) {
   return (
-    <form method="get" action="/signals" aria-label="Filter the signal" className="flex flex-wrap items-end gap-3">
+    <form method="get" action="/signals" aria-label="Filter the signal">
+      <Joined>
       {f.kind !== 'growing' && <input type="hidden" name="kind" value={f.kind} />}
-      <TextInput name="country" label="Company country" defaultValue={f.country} maxLength={60} placeholder="For example DE or Germany" className="w-full sm:w-64" />
+      <TextInput name="country" label="Company country" defaultValue={f.country} maxLength={60} placeholder="For example DE or Germany" />
       {f.kind === 'funding'
-        ? <Select name="programme" label="Programme" defaultValue={f.programme} className="w-full sm:w-56"
+        ? <Select name="programme" label="Programme" defaultValue={f.programme}
             options={[{ value: '', label: 'Every defence programme' }, ...SIGNAL_PROGRAMMES.map((p) => ({ value: p, label: p }))]} />
-        : <TextInput name="cpv" label="CPV code or its start" defaultValue={f.cpv} maxLength={40} inputMode="numeric" placeholder="For example 3540" className="w-full sm:w-56" />}
-      <Button type="submit" variant="secondary">Apply</Button>
+        : <TextInput name="cpv" label="CPV code or its start" defaultValue={f.cpv} maxLength={40} inputMode="numeric" placeholder="For example 3540" />}
+      <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+      </Joined>
     </form>
   );
 }

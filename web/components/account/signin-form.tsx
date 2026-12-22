@@ -9,11 +9,14 @@ import {
 import { Button } from '../dg/button';
 import { Choice, TextInput } from '../dg/form';
 import { Icon } from '../dg/icon';
+import { Joined } from '../dg/joined';
 import { Done, InvalidLink } from './confirm-form';
 import { planSentence, type PlanChoice } from '@/lib/plans';
 
 const initial: AuthState = { status: 'idle' };
-const FORM = 'flex max-w-form flex-col gap-5 rounded-lg border border-transparent bg-surface p-5 sm:p-7';
+/** WP-180: the fields in one joined block, each on a row of its own, and the button under it. */
+const FORM = 'flex w-full max-w-[460px] flex-col gap-4';
+const Fields = ({ children }: { children: React.ReactNode }) => <Joined className="[&>*]:[--cell:100%]">{children}</Joined>;
 
 const MESSAGE: Partial<Record<AuthState['status'], string>> = {
   invalid: 'That does not look like an e-mail address.',
@@ -66,12 +69,14 @@ export function SignInForm({ next = null }: { next?: string | null }) {
   return (
     <form action={action} noValidate className={FORM}>
       {next && <input type="hidden" name="next" value={next} />}
-      <Email state={state} />
-      <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required label="Password" />
+      <Fields>
+        <Email state={state} />
+        <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required label="Password" />
+      </Fields>
       <Alert text={state.status !== 'invalid' ? MESSAGE[state.status] : undefined} />
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending}>{pending ? 'Signing in' : 'Sign in'}</Button>
-        <Link href="/reset" className="text-small font-semibold">Forgot your password?</Link>
+      <div className="flex flex-col gap-2">
+        <Button type="submit" fullWidth disabled={pending}>{pending ? 'Signing in' : 'Sign in'}</Button>
+        <Link href="/reset" className="inline-flex min-h-11 items-center self-start text-small font-semibold">Forgot your password?</Link>
       </div>
     </form>
   );
@@ -83,13 +88,13 @@ export function SecondStepForm({ next = null }: { next?: string | null }) {
   return (
     <form action={action} noValidate className={FORM}>
       {next && <input type="hidden" name="next" value={next} />}
-      <TextInput
+      <Fields><TextInput
         name="code" autoComplete="one-time-code" inputMode="text" maxLength={32} required autoFocus
         label="Code" hint="The six digits your authenticator app shows now, or one of your recovery codes."
         error={state.status === 'wrong' ? 'That code is not valid.' : undefined}
-      />
+      /></Fields>
       <Alert text={state.status !== 'wrong' ? MESSAGE[state.status] : undefined} />
-      <div><Button type="submit" disabled={pending}>{pending ? 'Checking' : 'Continue'}</Button></div>
+      <div><Button type="submit" fullWidth disabled={pending}>{pending ? 'Checking' : 'Continue'}</Button></div>
     </form>
   );
 }
@@ -121,8 +126,10 @@ export function RegisterForm({ termsVersion, privacyVersion, choice = null, payO
           {choice.billing && <input type="hidden" name="billing" value={choice.billing} />}
         </>
       )}
-      <Email state={state} />
-      <NewPassword state={state} />
+      <Fields>
+        <Email state={state} />
+        <NewPassword state={state} />
+      </Fields>
       <Alert text={!['invalid', 'password', 'terms'].includes(state.status) ? MESSAGE[state.status] : undefined} />
       <input type="hidden" name="termsVersion" value={termsVersion} />
       <input type="hidden" name="privacyVersion" value={privacyVersion} />
@@ -132,7 +139,7 @@ export function RegisterForm({ termsVersion, privacyVersion, choice = null, payO
         hint={`How we handle your e-mail address and password is in the privacy notice (version ${privacyVersion}).`}
       />
       <Alert text={state.status === 'terms' || state.fields?.terms ? MESSAGE.terms : undefined} />
-      <div><Button type="submit" disabled={pending}>{pending ? 'Creating' : 'Create account'}</Button></div>
+      <div><Button type="submit" fullWidth disabled={pending}>{pending ? 'Creating' : 'Create account'}</Button></div>
     </form>
   );
 }
@@ -148,9 +155,9 @@ export function ResetRequestForm() {
   }
   return (
     <form action={action} noValidate className={FORM}>
-      <Email state={state} />
+      <Fields><Email state={state} /></Fields>
       <Alert text={state.status !== 'invalid' ? MESSAGE[state.status] : undefined} />
-      <div><Button type="submit" disabled={pending}>{pending ? 'Sending' : 'Send the link'}</Button></div>
+      <div><Button type="submit" fullWidth disabled={pending}>{pending ? 'Sending' : 'Send the link'}</Button></div>
     </form>
   );
 }
@@ -164,9 +171,9 @@ export function ResetForm({ token }: { token: string }) {
   return (
     <form action={action} noValidate className={FORM}>
       <input type="hidden" name="token" value={token} />
-      <NewPassword state={state} label="New password" />
+      <Fields><NewPassword state={state} label="New password" /></Fields>
       <Alert text={state.status !== 'password' ? MESSAGE[state.status] : undefined} />
-      <div><Button type="submit" disabled={pending}>{pending ? 'Saving' : 'Set the new password'}</Button></div>
+      <div><Button type="submit" fullWidth disabled={pending}>{pending ? 'Saving' : 'Set the new password'}</Button></div>
     </form>
   );
 }

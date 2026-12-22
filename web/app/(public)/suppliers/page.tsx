@@ -1,3 +1,5 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
+import { Select, TextInput } from '@/components/dg/form';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -29,11 +31,8 @@ import { Card } from '@/components/dg/card';
 import { AboutData } from '@/components/dg/about-data';
 import { AutoGrid } from '@/components/dg/auto-grid';
 import { DataTable } from '@/components/dg/data-table';
-import { boxCls } from '@/components/dg/field';
-import { ListboxSelect } from '@/components/dg/select';
 import { LiveListScope, ResultsRegion } from '@/components/dg/live-list';
 import { LiveForm } from '@/components/funding/filter-panel';
-import { cn } from '@/lib/utils';
 import { PLANS_FROM } from '@/lib/plans';
 
 export const revalidate = 300;
@@ -79,7 +78,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   });
 }
 
-const INPUT = 'min-h-11 rounded-md border border-input-edge bg-surface px-3 font-normal';
 
 export default async function SuppliersPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -180,40 +178,25 @@ export default async function SuppliersPage({ searchParams }: Props) {
           <p className="m-0 max-w-prose text-small text-ink" data-group-total>{groupValueLine(result.groupTotals)}</p>
         )}
         <LiveForm defaults={{ sort: 'awards' }}>
-        <form method="get" action="/suppliers" role="search" aria-label="Find suppliers" className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-2 text-small font-semibold">Company name
-            <input name="q" defaultValue={f.q} maxLength={100} className={INPUT} />
-          </label>
-          <label className="flex flex-col gap-2 text-small font-semibold">Supplier's country, for example DE
-            <input name="country" defaultValue={f.country} maxLength={20} className={`${INPUT} w-40`} />
-          </label>
-          <label className="flex flex-col gap-2 text-small font-semibold">Buyer's country, for example ES
-            <input name="buyerCountry" defaultValue={f.buyerCountry} maxLength={20} className={`${INPUT} w-40`} aria-describedby="country-help" />
-          </label>
-          <label className="flex flex-col gap-2 text-small font-semibold">Product, for example ammunition
-            <input name="product" defaultValue={f.product} maxLength={60} className={`${INPUT} w-48`} aria-describedby="product-help" />
-          </label>
-          <label className="flex flex-col gap-2 text-small font-semibold">CPV code, for example 35
-            <input name="cpv" defaultValue={f.cpv} maxLength={40} className={`${INPUT} w-40`} />
-          </label>
-          <label className="flex flex-col gap-2 text-small font-semibold">Order
-            <span className={cn(boxCls(), 'relative text-small font-normal')}>
-              <ListboxSelect name="sort" defaultValue={f.sort} aria-describedby="order-help" accessibleName="Order"
-                className="text-small font-normal"
-                options={[{ value: 'awards', label: 'Most wins first' }, { value: 'name', label: 'Name, A to Z' }, ...VALUE_SORTS]} />
-            </span>
-          </label>
-          {(pageCredit || f.source) && (
-            <label className="flex flex-col gap-2 text-small font-semibold">Sources
-              <span className={cn(boxCls(), 'relative text-small font-normal')}>
-                <ListboxSelect name="source" defaultValue={f.source ?? ''} aria-describedby="source-help" accessibleName="Sources"
-                  className="text-small font-normal"
-                  options={[{ value: '', label: 'TED and PLACSP' }, { value: 'ted', label: 'TED only (compare countries)' }]} />
-              </span>
-            </label>
-          )}
-          <Button type="submit" variant="primary">Search</Button>
-          {filtered && <Button variant="secondary" href="/suppliers">Clear</Button>}
+        <form method="get" action="/suppliers" role="search" aria-label="Find suppliers" className="flex flex-col gap-2">
+          <Joined>
+            <TextInput name="q" label="Company name" defaultValue={f.q} maxLength={100} placeholder="For example Rheinmetall" className="[--cell:300px] [--grow:9]" />
+            <Select name="sort" label="Order" defaultValue={f.sort} aria-describedby="order-help" className="[--cell:250px]"
+              options={[{ value: 'awards', label: 'Most wins first' }, { value: 'name', label: 'Name, A to Z' }, ...VALUE_SORTS]} />
+            {(pageCredit || f.source) && (
+              <Select name="source" label="Sources" defaultValue={f.source ?? ''} aria-describedby="source-help" className="[--cell:250px]"
+                options={[{ value: '', label: 'TED and PLACSP' }, { value: 'ted', label: 'TED only (compare countries)' }]} />
+            )}
+            <JoinedAction>
+              <Button type="submit" variant="primary">Search</Button>
+              {filtered && <Button variant="secondary" href="/suppliers">Clear</Button>}
+            </JoinedAction>
+            <i aria-hidden="true" className="joined-break" />
+            <TextInput name="product" label="Product, for example ammunition" defaultValue={f.product} maxLength={60} aria-describedby="product-help" className="[--cell:250px]" />
+            <TextInput name="cpv" label="CPV code, for example 35" defaultValue={f.cpv} maxLength={40} className="[--cell:250px]" />
+            <TextInput name="country" label="Supplier's country, for example DE" defaultValue={f.country} maxLength={20} className="[--cell:260px]" />
+            <TextInput name="buyerCountry" label="Buyer's country, for example ES" defaultValue={f.buyerCountry} maxLength={20} aria-describedby="country-help" className="[--cell:250px]" />
+          </Joined>
         </form>
         </LiveForm>
         <AboutData summary="How the search works">

@@ -1,3 +1,4 @@
+import { Joined, JoinedFoot } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { dataOrNull, getAssociation } from '@/lib/account';
@@ -53,13 +54,15 @@ export default async function AssociationPage({ searchParams }: Props) {
           the public <Link href="/digest" className="font-semibold">weekly digest</Link>, for the country and CPV codes you choose.
           {a.digest.lastWeek && <> Last sent: week {a.digest.lastWeek}.</>}
         </p>
-        <form action={saveAssociationDigest} className="flex max-w-form flex-col gap-4" data-association-digest>
+        <form action={saveAssociationDigest} data-association-digest>
+<Joined>
           <Select name="on" label="Send me the digest" defaultValue={a.digest.on ? 'on' : 'off'}
             options={[{ value: 'on', label: 'Yes, every week' }, { value: 'off', label: 'No' }]} />
           <Select name="country" label="Country" defaultValue={a.digest.country ?? ''} options={COUNTRY_OPTIONS} />
           <TextInput name="cpv" label="CPV codes" defaultValue={a.digest.cpv.join(', ')} maxLength={400}
             hint="Optional. Codes or their first digits, separated by commas (35, 3441): the tenders are narrowed to them. Funding calls have no CPV code and are all listed." />
-          <div><Button type="submit">Save</Button></div>
+          <JoinedFoot><Button type="submit">Save</Button></JoinedFoot>
+</Joined>
         </form>
       </Block>
     </>

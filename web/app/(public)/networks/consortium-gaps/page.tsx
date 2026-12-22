@@ -1,3 +1,5 @@
+import { Button } from '@/components/dg/button';
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ApiError } from '@/lib/api';
@@ -7,7 +9,7 @@ import { buildMetadata } from '@/lib/seo';
 import { BUYER_COUNTRIES, countryName } from '@/lib/taxonomy';
 import { EDF_CATEGORY_WORDS, GAP_PROGRAMMES, UA_MARK, pastRolesWords } from '@/lib/networks';
 import { Tag } from '@/components/dg/tag';
-import { Select } from '@/components/dg/form';
+import { Select, TextInput } from '@/components/dg/form';
 import { FilterNotices } from '@/components/dg/filter-notices';
 import { ContentPage, ContentSection } from '@/components/dg/content-page';
 import { EmptyState, ErrorState } from '@/components/dg/feedback';
@@ -94,14 +96,13 @@ export default async function ConsortiumGapsPage({ searchParams }: Props) {
       lead="Organisations funded at least twice in one capability area that never had a partner from the country you choose: a place to look for a partner the established consortia do not have."
       wide
     >
-      <form method="get" action="/networks/consortium-gaps" aria-label="Choose the area and the country" className="flex flex-wrap items-end gap-3">
-        <Select name="programme" label="Programme" options={GAP_PROGRAMMES} defaultValue={GAP_PROGRAMMES.some((p) => p.value === q.programme) ? q.programme : 'EDF'} className="w-64" />
-        <label className="flex flex-col gap-1 text-label" htmlFor="topic">Capability category or topic code start
-          <input id="topic" name="topic" defaultValue={q.topic ?? ''} maxLength={60} placeholder="For example CYBER" className="h-11 w-56 rounded-md border-strong border-input-edge bg-surface px-4 font-mono text-body text-ink placeholder:font-sans placeholder:font-normal" />
-        </label>
-        <Select name="lacking" label="With no participant from" options={COUNTRIES.some((c) => c.value === q.lacking) ? COUNTRIES : [...COUNTRIES, { value: q.lacking, label: `${countryName(q.lacking)} (${q.lacking})` }]} defaultValue={q.lacking} className="w-56"
-          />
-        <button type="submit" className="inline-flex min-h-11 items-center rounded-pill border-strong border-ink bg-surface px-5 text-small font-bold text-ink">Apply</button>
+      <form method="get" action="/networks/consortium-gaps" aria-label="Choose the area and the country">
+        <Joined>
+        <Select name="programme" label="Programme" options={GAP_PROGRAMMES} defaultValue={GAP_PROGRAMMES.some((p) => p.value === q.programme) ? q.programme : 'EDF'} />
+        <TextInput id="topic" name="topic" label="Capability category or topic code start" defaultValue={q.topic ?? ''} maxLength={60} placeholder="For example CYBER" className="[--cell:300px]" />
+        <Select name="lacking" label="With no participant from" options={COUNTRIES.some((c) => c.value === q.lacking) ? COUNTRIES : [...COUNTRIES, { value: q.lacking, label: `${countryName(q.lacking)} (${q.lacking})` }]} defaultValue={q.lacking} />
+        <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+        </Joined>
       </form>
       <FilterNotices notices={notices} />
       {problem && <ErrorState title={problem} retryHref="/networks/consortium-gaps" />}

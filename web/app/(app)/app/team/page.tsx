@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Trash2, UserPlus } from 'lucide-react';
@@ -80,10 +81,12 @@ export default async function TeamPage({ searchParams }: Props) {
       {owner && (
         <Block id="invite" title="Invite a colleague">
           {open > 0 ? (
-            <form action={sendInvite} className="flex max-w-form flex-col gap-4" data-invite-form>
+            <form action={sendInvite} data-invite-form>
+              <Joined>
               <TextInput name="email" type="email" autoComplete="off" maxLength={320} required label="Their e-mail address"
                 hint="We send one e-mail with a link. It works once, for 7 days, and only for an account with this address." />
-              <div><Button type="submit" icon={UserPlus}>Send invitation</Button></div>
+              <JoinedAction><Button type="submit" icon={UserPlus}>Send invitation</Button></JoinedAction>
+              </Joined>
             </form>
           ) : (
             <p className="m-0 text-body text-ink-muted">Every place is taken. Withdraw an invitation or remove a member to invite someone else.</p>

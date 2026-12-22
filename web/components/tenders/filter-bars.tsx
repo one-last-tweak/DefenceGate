@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { AboutData } from '../dg/about-data';
 import { Button } from '../dg/button';
-import { Choice, FoldGroup, Select, TextInput } from '../dg/form';
-import { FORM_BUTTONS } from '../funding/filter-bar';
+import { Choice, Select, TextInput } from '../dg/form';
+import { Cell, Joined, JoinedAction, Segmented, Switch } from '../dg/joined';
+import { JoinedMenu } from '../dg/joined-menu';
+import { ClearAll, MenuDone, chosen } from '../funding/filter-bar';
 import { FilterPanel } from '../funding/filter-panel';
 import { BUYER_COUNTRIES, CURRENCIES, SCOPE_CHOICES, countryOrder } from '@/lib/taxonomy';
 import {
@@ -24,8 +26,6 @@ const SCOPE_OPTIONS: TenderScopeFilter[] = ['relevant', 'core', 'supply', 'all']
 const VALUE_PRESETS = [100_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 50_000_000];
 const formatPreset = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1_000}k`);
 
-const FORM = 'flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-5';
-
 /**
  * WP-121 (p01: the filter column was ~3,500 px on a desktop): a long group shows its first `n` and every chosen one; the rest fold under
  * "Show all", a native <details>, so it works without script and a folded box is still sent with the form.
@@ -43,8 +43,10 @@ function ShowAll({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-/** WP-90: open by default on /tenders (an analyst's first filter); folded on /buyers as before. */
-function CountryChoices({ selected, open = false }: { selected: string[] | undefined; open?: boolean }) {
+/** Choices one under another, 36 px apart (a panel is dense); the label is the target. */
+const LIST = 'flex min-w-0 flex-col [&_label]:min-h-9 [&_label]:pt-1.5';
+
+function CountryChoices({ selected }: { selected: string[] | undefined }) {
   // WP-112 (p02: on a phone Portugal sat far below, the list ordered by how much we hold): the chosen ones first, then by name
   const order = countryOrder(selected);
   const head = Math.max(SHOWN_COUNTRIES, selected?.length ?? 0);
@@ -53,16 +55,22 @@ function CountryChoices({ selected, open = false }: { selected: string[] | undef
       label={<span className="inline-flex gap-2"><span className="font-mono text-mono-strong">{c}</span><span className="sr-only">{'\u00a0'}</span>{BUYER_COUNTRIES[c]}</span>} />
   );
   return (
-    <FoldGroup legend="Buyer country" open={open} count={selected?.length}>
-      {order.slice(0, head).map(box)}
+    <JoinedMenu legend="Buyer country" value={chosen(selected?.map((c) => BUYER_COUNTRIES[c] ?? c), 'Any country')} count={selected?.length}>
+      <div className={LIST}>{order.slice(0, head).map(box)}</div>
       {order.length > head && (
         <ShowAll label={`Show all ${order.length} countries`}>
-          <div className="flex min-w-0 flex-col [&_label]:min-h-9 [&_label]:pt-1.5">{order.slice(head).map(box)}</div>
+          <div className={LIST}>{order.slice(head).map(box)}</div>
         </ShowAll>
       )}
-    </FoldGroup>
+      <MenuDone />
+    </JoinedMenu>
   );
 }
+
+/** A range in the chosen currency, in words. */
+const rangeWords = (cur: string, min?: number, max?: number, asked?: string) => (min === undefined && max === undefined
+  ? (asked ? `Stated in ${asked}` : 'Any value')
+  : min !== undefined && max !== undefined ? `${cur} ${formatPreset(min)} to ${formatPreset(max)}` : min !== undefined ? `${cur} ${formatPreset(min)} or more` : `Up to ${cur} ${formatPreset(max as number)}`);
 
 /**
  * URL-synced filter form (GET) for /tenders. Works without JS; FilterPanel enhances it. The same
@@ -85,15 +93,15 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
   const deadlinePreset = activeDeadlinePreset(filters, ref);
   return (
     <FilterPanel activeCount={activeTenderFilterCount(filters)} defaults={{ [PARAM.status]: DEFAULT_TENDER_STATUS, [PARAM.scope]: DEFAULT_TENDER_SCOPE, [PARAM.size]: String(TENDER_PAGE_SIZE) }}>
-      <form method="get" action={basePath} role="search" aria-label="Filter tenders" className={FORM}>
-        {/* WP-90: what the words are matched against, said where they are typed. WP-149: one line under the field, the rest one click away. */}
-        <div className="flex min-w-0 flex-col">
+      <form method="get" action={basePath} role="search" aria-label="Filter tenders" className="flex flex-col gap-2">
+        <Joined>
+          {/* WP-90: what the words are matched against, said where they are typed. WP-149: one line under the field, the rest one click away. */}
           <TextInput search name={PARAM.q} maxLength={MAX_QUERY_LENGTH} label="Search" placeholder="Title, buyer or number" defaultValue={filters.q ?? ''}
-            hint="Every word must match, in any order." />
-          <AboutData summary="What is searched">
-            <p className="m-0">Titles in the original language and in English where TED gives one, buyer names, and the English names of the notice&rsquo;s product codes. The main product words (uniforms, spare parts, drones, fuel, ammunition and a few more) are also searched in other European languages.</p>
-          </AboutData>
-        </div>
+            className="[--cell:300px] [--grow:9]" />
+          <JoinedAction><Button type="submit">Apply filters</Button></JoinedAction>
+          <i aria-hidden="true" className="joined-break" />
+          <JoinedMenu wide legend="Product" count={(filters.cpv?.length ? 1 : 0) + (filters.notCpv?.length ? 1 : 0) + (filters.cpvMain ? 1 : 0)}
+            value={preset?.label ?? (filters.cpv?.length ? `CPV ${filters.cpv.join(', ')}` : filters.notCpv?.length ? `Not CPV ${filters.notCpv.join(', ')}` : 'Any product')}>
         {/* WP-98b: goods and services, each a row of official codes (lib/analyst.ts) */}
         <div className="flex flex-col gap-1.5" data-cpv-presets>
           <span className="text-label text-ink">Product groups</span>
@@ -127,17 +135,20 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
             );
           })}
         </div>
-        {/* WP-150: above the CPV field, beside the groups that set it too; below it the sticky Apply bar covered it at 1440 x 900 (WP-130 test 5) */}
-        <Choice name={PARAM.cpvMain} value="true" label="Main product code only" defaultChecked={filters.cpvMain === true}
-          hint="Reads the code a notice names first, not the others it lists." />
-        <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 35 or 35120000" defaultValue={filters.cpv?.join(', ') ?? ''}
-          hint={preset ? `${preset.label}: ${preset.codes.length} official codes and everything under them${presetMainOnly(preset) ? ', as the main product code (a works notice lists the services of the works as further codes)' : ', as any code of the notice'}. Starts with the digits you enter; separate several with commas.` : 'Starts with the digits you enter. Separate several with commas.'} />
-        <TextInput name={PARAM.notCpv} maxLength={200} label="Leave out product codes" placeholder="For example 3511" defaultValue={filters.notCpv?.join(', ') ?? ''}
-          hint="Leaves out a notice with any code that starts with these digits (3511: fire-fighting equipment)." />
-        <FoldGroup legend="Status">
-          {STATUS_OPTIONS.map((o) => <Choice key={o.value} type="radio" name={PARAM.status} value={o.value} label={o.label} defaultChecked={(filters.status ?? DEFAULT_TENDER_STATUS) === o.value} />)}
-        </FoldGroup>
-        <FoldGroup legend="Scope" count={filters.goods === 'defence' ? 1 : 0}>
+            <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 35 or 35120000" defaultValue={filters.cpv?.join(', ') ?? ''}
+              hint={preset ? `${preset.label}: ${preset.codes.length} official codes and everything under them${presetMainOnly(preset) ? ', as the main product code (a works notice lists the services of the works as further codes)' : ', as any code of the notice'}. Starts with the digits you enter; separate several with commas.` : 'Starts with the digits you enter. Separate several with commas.'} />
+            <Switch name={PARAM.cpvMain} value="true" label="Main product code only" defaultChecked={filters.cpvMain === true}
+              hint="Reads the code a notice names first, not the others it lists." />
+            <TextInput name={PARAM.notCpv} maxLength={200} label="Leave out product codes" placeholder="For example 3511" defaultValue={filters.notCpv?.join(', ') ?? ''}
+              hint="Leaves out a notice with any code that starts with these digits (3511: fire-fighting equipment)." />
+            <MenuDone />
+          </JoinedMenu>
+          <CountryChoices selected={filters.country} />
+          <JoinedMenu legend="Status and scope" count={(filters.status && filters.status !== DEFAULT_TENDER_STATUS ? 1 : 0) + (filters.scope && filters.scope !== DEFAULT_TENDER_SCOPE ? 1 : 0) + (filters.goods === 'defence' ? 1 : 0)}
+            value={`${STATUS_OPTIONS.find((o) => o.value === (filters.status ?? DEFAULT_TENDER_STATUS))?.label}, ${SCOPE_CHOICES[filters.scope ?? DEFAULT_TENDER_SCOPE].label.replace(/^./, (c) => c.toLowerCase())}`}>
+            <Segmented legend="Status" name={PARAM.status} options={STATUS_OPTIONS} defaultValue={filters.status ?? DEFAULT_TENDER_STATUS} />
+            <div role="group" aria-label="Scope" className={LIST}>
+              <span className="mb-1 text-label text-ink" aria-hidden="true">Scope</span>
           {SCOPE_OPTIONS.map((o) => {
             const n = o === 'all' ? undefined : scopeCounts?.[o];
             return (
@@ -150,13 +161,15 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
           <p className="m-0 pb-1 pt-1 text-small text-ink-muted">
             {asOf ? `${asOf}, for the other filters as they are now.` : 'Counts are for the other filters as they are now.'} {overlap && <>{overlap} </>}<Link href="/glossary#scope" className="font-semibold">What the scopes mean</Link>
           </p>
-          <Choice name={PARAM.goods} value="defence" label="Defence goods only" defaultChecked={filters.goods === 'defence'}
-            hint="Narrows the scope you chose to notices that say defence themselves: the directive or a military product code." />
-        </FoldGroup>
-        <CountryChoices selected={filters.country} open />
+            </div>
+            <Switch name={PARAM.goods} value="defence" label="Defence goods only" defaultChecked={filters.goods === 'defence'}
+              hint="Narrows the scope you chose to notices that say defence themselves: the directive or a military product code." />
+            <MenuDone />
+          </JoinedMenu>
+          <JoinedMenu legend="Deadline" count={(filters.deadlineFrom ? 1 : 0) + (filters.deadlineTo ? 1 : 0)}
+            value={deadlinePreset ? `Next ${deadlinePreset} days` : filters.deadlineFrom || filters.deadlineTo ? `${filters.deadlineFrom ?? '…'} to ${filters.deadlineTo ?? '…'}` : 'Any date'}>
         {/* WP-98b (p03): the deadline presets in sight, not inside the folded date range */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-label text-ink">Deadline</span>
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" data-deadline-presets>
             {DEADLINE_PRESETS.map((n) => (
               <li key={n}>
@@ -168,11 +181,12 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
             ))}
           </ul>
         </div>
-        <FoldGroup legend="Deadline between (UTC)" open={false} count={(filters.deadlineFrom ? 1 : 0) + (filters.deadlineTo ? 1 : 0)}>
-          <TextInput type="date" name={PARAM.from} aria-label="Deadline from" defaultValue={filters.deadlineFrom ?? ''} />
-          <TextInput type="date" name={PARAM.to} aria-label="Deadline to" defaultValue={filters.deadlineTo ?? ''} />
-        </FoldGroup>
-        <FoldGroup legend="Estimated value" open={false} count={(filters.currency ? 1 : 0) + (filters.valueMin ? 1 : 0) + (filters.valueMax ? 1 : 0)}>
+            <TextInput type="date" name={PARAM.from} label="Deadline from" defaultValue={filters.deadlineFrom ?? ''} />
+            <TextInput type="date" name={PARAM.to} label="Deadline to" defaultValue={filters.deadlineTo ?? ''} hint="Dates are UTC." />
+            <MenuDone />
+          </JoinedMenu>
+          <JoinedMenu legend="Estimated value" count={(filters.currency ? 1 : 0) + (filters.valueMin ? 1 : 0) + (filters.valueMax ? 1 : 0)}
+            value={rangeWords(currency, filters.valueMin, filters.valueMax, filters.currency)}>
           <Select name={PARAM.currency} aria-label="Value currency" placeholder="Any currency" options={currencyOptions} defaultValue={filters.currency ?? ''} />
           <Select name={PARAM.min} aria-label="Minimum value" placeholder="No minimum" options={withCurrent(filters.valueMin)} defaultValue={filters.valueMin?.toString() ?? ''} />
           <Select name={PARAM.max} aria-label="Maximum value" placeholder="No maximum" options={withCurrent(filters.valueMax)} defaultValue={filters.valueMax?.toString() ?? ''} />
@@ -180,14 +194,19 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
             A currency alone lists the notices that state a value in it. A minimum or maximum is read in that currency (EUR when none is chosen) and
             leaves out notices with no stated value. Nothing is converted.
           </p>
-        </FoldGroup>
+            <MenuDone />
+          </JoinedMenu>
+          <Select name={PARAM.size} label="Tenders per page" options={TENDER_PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+            defaultValue={String(filters.pageSize ?? TENDER_PAGE_SIZE)} className="[--cell:150px]" />
+        </Joined>
         {/* Only a sort that was asked for travels with the form: the default follows the status (a closed list runs newest first). */}
         {filters.sort && filters.sort !== defaultTenderSort(filters.status, filters.scope) && <input type="hidden" name={PARAM.sort} value={filters.sort} />}
-        <Select name={PARAM.size} label="Tenders per page" options={TENDER_PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
-          defaultValue={String(filters.pageSize ?? TENDER_PAGE_SIZE)} />
-        <div className={FORM_BUTTONS}>
-          <Button type="submit">Apply filters</Button>
-          <Link href={basePath} className="inline-flex min-h-11 items-center text-small font-bold">Clear all</Link>
+        <div className="flex flex-wrap items-center gap-x-5">
+          <span className="text-small text-ink-muted">Every word must match, in any order.</span>
+          <AboutData summary="What is searched">
+            <p className="m-0">Titles in the original language and in English where TED gives one, buyer names, and the English names of the notice&rsquo;s product codes. The main product words (uniforms, spare parts, drones, fuel, ammunition and a few more) are also searched in other European languages.</p>
+          </AboutData>
+          {activeTenderFilterCount(filters) > 0 && <ClearAll href={basePath} />}
         </div>
       </form>
     </FilterPanel>
@@ -198,19 +217,19 @@ export function TenderFilterBar({ filters, basePath, scopeCounts, countsNote }: 
 export function BuyerFilterBar({ filters, basePath }: { filters: BuyerFilters; basePath: string }) {
   return (
     <FilterPanel activeCount={activeBuyerFilterCount(filters)}>
-      <form method="get" action={basePath} role="search" aria-label="Filter buyers" className={FORM}>
-        <TextInput search name={PARAM.q} maxLength={MAX_QUERY_LENGTH} label="Search" placeholder="Name of the buyer" defaultValue={filters.q ?? ''} />
-        {/* WP-89: who buys what you make (the tender list's CPV reading) */}
-        <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 343 or 34320000" defaultValue={filters.cpv?.join(', ') ?? ''}
-          hint="Buyers with at least one tender under a code that starts with these digits; separate several with commas. Their counts stay all of their tenders." />
-        <FoldGroup legend="Open tenders" count={filters.hasOpen === true ? 1 : 0}>
-          <Choice name={PARAM.hasOpen} value="true" label="Only buyers with open tenders" defaultChecked={filters.hasOpen === true} />
-        </FoldGroup>
-        <CountryChoices selected={filters.country} />
+      <form method="get" action={basePath} role="search" aria-label="Filter buyers" className="flex flex-col gap-2">
+        <Joined>
+          <TextInput search name={PARAM.q} maxLength={MAX_QUERY_LENGTH} label="Search" placeholder="Name of the buyer" defaultValue={filters.q ?? ''} className="[--cell:260px] [--grow:2]" />
+          {/* WP-89: who buys what you make (the tender list's CPV reading) */}
+          <TextInput name={PARAM.cpv} maxLength={200} label="CPV code" placeholder="For example 343" defaultValue={filters.cpv?.join(', ') ?? ''} className="[--cell:220px]" />
+          <CountryChoices selected={filters.country} />
+          <Cell className="[--cell:230px]"><Switch name={PARAM.hasOpen} value="true" label="Only buyers with open tenders" defaultChecked={filters.hasOpen === true} /></Cell>
+          <JoinedAction><Button type="submit">Apply filters</Button></JoinedAction>
+        </Joined>
         {filters.sort && filters.sort !== defaultBuyerSort(filters.cpv) && <input type="hidden" name={PARAM.sort} value={filters.sort} />}
-        <div className={FORM_BUTTONS}>
-          <Button type="submit">Apply filters</Button>
-          <Link href={basePath} className="inline-flex min-h-11 items-center text-small font-bold">Clear all</Link>
+        <div className="flex flex-wrap items-center gap-x-5">
+          <span className="text-small text-ink-muted">CPV: buyers with at least one tender under a code that starts with these digits; separate several with commas. Their counts stay all of their tenders.</span>
+          {activeBuyerFilterCount(filters) > 0 && <ClearAll href={basePath} />}
         </div>
       </form>
     </FilterPanel>

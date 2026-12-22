@@ -9,21 +9,21 @@ import { visit } from './helpers';
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 700;
 const top = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().top);
 
-test('home: the search takes the whole width of the hero, with its label 8 px above it, on the first screen', async ({ page }) => {
+test('home: the search takes the whole width of the hero, with its label in it, on the first screen', async ({ page }) => {
   await page.setViewportSize(isMobile(page) ? { width: 375, height: 812 } : { width: 1440, height: 900 });
   await visit(page, '/', { title: /DefenceGate Hub/, h1: 'Win, partner, qualify.' });
   const m = await page.evaluate(() => {
     const hero = document.querySelector('section[aria-labelledby="hero"]')!.getBoundingClientRect();
     const input = document.getElementById('home-search')!;
-    const box = input.parentElement!.getBoundingClientRect();
+    const box = input.closest('.joined')!.getBoundingClientRect();   // WP-180 (moved on purpose): label, field and button are one block
     const button = input.closest('form')!.querySelector('button[type="submit"]')!.getBoundingClientRect();
     const label = document.querySelector('label[for="home-search"]')!.getBoundingClientRect();
-    return { hero: hero.width, row: Math.max(box.right, button.right) - box.left, gap: box.top - label.bottom, boxH: box.height, btnH: button.height, bottom: Math.max(box.bottom, button.bottom) };
+    return { hero: hero.width, row: box.width, inside: label.top >= box.top && label.bottom <= input.getBoundingClientRect().top + parseFloat(getComputedStyle(input).paddingTop) + parseFloat(getComputedStyle(input.parentElement!).paddingTop) + 1 && button.right <= box.right && button.bottom <= box.bottom, boxH: box.height, btnH: button.height, bottom: Math.max(box.bottom, button.bottom) };
   });
   expect(m.row, 'field and button span the hero').toBeGreaterThanOrEqual(m.hero - 1);
-  expect(m.gap, 'label gap').toBeGreaterThanOrEqual(8);
+  expect(m.inside, 'the label over the field and the button at its end, in the block').toBe(true);
   expect(m.boxH).toBeGreaterThanOrEqual(56);
-  expect(m.btnH).toBeGreaterThanOrEqual(56);
+  expect(m.btnH).toBeGreaterThanOrEqual(44);
   expect(m.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
 });
 

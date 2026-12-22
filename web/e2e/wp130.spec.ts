@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { visit } from './helpers';
+import { openMenu, visit } from './helpers';
 
 /**
  * WP-130 (round-7 accessibility and SEO audit, 25 October 2026, docs/verification/round6/wp130-selfcheck.md). Evidence:
@@ -91,11 +91,16 @@ test('5: every filter checkbox and radio of /tenders has a free 24 x 24 px targe
   test.skip(isMobile(page), 'the filters are folded on a phone; the overlap was measured at 1440 px');
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, '/tenders', { title: /tenders/i, h1: 'Tenders' });
-  const problems = await page.getByRole('search', { name: 'Filter tenders' }).evaluate((form) => {
+  // WP-180: the choices are in menus, one open at a time, so each is opened and measured (what is under an open menu is not in the way)
+  const problems: string[] = []; let measured = 0;
+  for (const legend of ['Product', 'Buyer country', 'Status and scope']) {
+  const menu = await openMenu(page, legend);
+  measured += await menu.locator('input[type=checkbox]:visible, input[type=radio]:visible').count();
+  problems.push(...await page.getByRole('search', { name: 'Filter tenders' }).evaluate((form) => {
     const out: string[] = [];
     // only what is shown: a control inside a closed <details> ("Show all 31 countries") keeps a box but is not drawn
     const shown = (e: Element) => e.checkVisibility({ visibilityProperty: true });
-    const others = [...document.querySelectorAll<HTMLElement>('a, button, input, select, textarea, summary')].filter(shown);
+    const others = [...form.querySelectorAll<HTMLElement>('a, button, input, select, textarea, summary')].filter(shown);
     for (const input of form.querySelectorAll<HTMLInputElement>('input[type=checkbox], input[type=radio]')) {
       if (!shown(input)) continue;
       const r = input.getBoundingClientRect();
@@ -112,7 +117,9 @@ test('5: every filter checkbox and radio of /tenders has a free 24 x 24 px targe
       }
     }
     return out;
-  });
+  }));
+  }
+  expect(measured, 'choices measured').toBeGreaterThan(10);
   expect(problems).toEqual([]);
 });
 

@@ -1,3 +1,5 @@
+import { Cell, Joined, JoinedAction, Switch } from '../dg/joined';
+import { JoinedMenu } from '../dg/joined-menu';
 import Link from 'next/link';
 import { ExternalLink, ListFilter } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -13,8 +15,8 @@ import { DataTable } from '../dg/data-table';
 import { CARD_BODY, CARD_TEXT, CARD_TITLE } from '../dg/cards';
 import { CardLink } from '../dg/card-link';
 import { CountryLabel, FactCell } from '../dg/data-display';
-import { Choice, FoldGroup, Select, TextInput } from '../dg/form';
-import { FORM_BUTTONS } from '../funding/filter-bar';
+import { Choice, Select, TextInput } from '../dg/form';
+import { ClearAll, MenuDone, chosen } from '../funding/filter-bar';
 import { Icon } from '../dg/icon';
 import { ScrollBox } from '../dg/scroll-box';
 import { Tag } from '../dg/tag';
@@ -125,28 +127,31 @@ export function OrgFilterBar({ filters, basePath }: { filters: OrgFilters; baseP
   return (
     <FilterPanel activeCount={activeOrgFilterCount(filters)}
       defaults={{ programme: PROGRAMME_CHOICES.map((p) => p.value).filter((v) => DEFENCE_PROGRAMMES.includes(v)).join(',') }}>
-      <form method="get" action={basePath} role="search" aria-label="Filter organisations" className="flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-5">
-        {/* WP-99 (p05): this box is the name; the topic of the projects has its own box below (a "cyber" here found names with cyber in them) */}
-        <TextInput search name="q" maxLength={100} label="Name of the organisation" placeholder="For example Thales" defaultValue={filters.q ?? ''} />
-        {/* WP-91 (UX audit 6): who worked on a topic, from the titles of the projects we hold (synonyms as in the funding search) */}
-        <TextInput name="topic" maxLength={100} label="Project topic" placeholder="For example drone, cyber, radar" defaultValue={filters.topic ?? ''}
-          hint="Words of the projects’ titles, acronyms and EDF categories; drone also finds unmanned, UAS and UAV. Every word must be in one project." />
-        <FoldGroup legend="Programme" count={filters.programme?.length}>
-          {PROGRAMME_CHOICES.map((p) => (
-            <Choice key={p.value} name="programme" value={p.value} label={p.label} defaultChecked={effectiveProgrammes(filters).includes(p.value)} />
-          ))}
-          <Choice name="programme" value="all" label="All programmes (turns the others off)" defaultChecked={filters.allProgrammes} />
-        </FoldGroup>
-        <FoldGroup legend="Role" count={filters.role?.length}>
-          <Choice name="role" value="coordinator" label="Has coordinated a project" defaultChecked={filters.role?.includes('coordinator')} />
-        </FoldGroup>
-        <Select name="country" label="Country of the organisation" placeholder="Any country" options={countries} defaultValue={filters.country?.[0] ?? ''} />
-        <Select name="min" label="Projects" placeholder="Any number" options={[2, 5, 10, 25].map((n) => ({ value: String(n), label: `At least ${n}` }))}
-          defaultValue={filters.minProjects ? String(filters.minProjects) : ''} />
+      <form method="get" action={basePath} role="search" aria-label="Filter organisations" className="flex flex-col gap-2">
+        <Joined>
+          {/* WP-99 (p05): this box is the name; the topic of the projects has its own box (a "cyber" here found names with cyber in them) */}
+          <TextInput search name="q" maxLength={100} label="Name of the organisation" placeholder="For example Thales" defaultValue={filters.q ?? ''} className="[--cell:280px] [--grow:3]" />
+          {/* WP-91 (UX audit 6): who worked on a topic, from the titles of the projects we hold (synonyms as in the funding search) */}
+          <TextInput name="topic" maxLength={100} label="Project topic" placeholder="For example drone, cyber, radar" defaultValue={filters.topic ?? ''} className="[--cell:280px] [--grow:3]" />
+          <JoinedAction><Button type="submit">Apply filters</Button></JoinedAction>
+          <i aria-hidden="true" className="joined-break" />
+          <JoinedMenu legend="Programme" count={filters.programme?.length}
+            value={filters.allProgrammes ? 'All programmes' : chosen(PROGRAMME_CHOICES.filter((p) => effectiveProgrammes(filters).includes(p.value)).map((p) => p.label), 'Any programme')}>
+            {PROGRAMME_CHOICES.map((p) => (
+              <Choice key={p.value} name="programme" value={p.value} label={p.label} defaultChecked={effectiveProgrammes(filters).includes(p.value)} />
+            ))}
+            <Choice name="programme" value="all" label="All programmes (turns the others off)" defaultChecked={filters.allProgrammes} />
+            <MenuDone />
+          </JoinedMenu>
+          <Select name="country" label="Country of the organisation" placeholder="Any country" options={countries} defaultValue={filters.country?.[0] ?? ''} />
+          <Select name="min" label="Projects" placeholder="Any number" options={[2, 5, 10, 25].map((n) => ({ value: String(n), label: `At least ${n}` }))}
+            defaultValue={filters.minProjects ? String(filters.minProjects) : ''} />
+          <Cell className="[--cell:260px]"><Switch name="role" value="coordinator" label="Has coordinated a project" defaultChecked={filters.role?.includes('coordinator')} /></Cell>
+        </Joined>
         {filters.sort && filters.sort !== 'projects' && <input type="hidden" name="sort" value={filters.sort} />}
-        <div className={FORM_BUTTONS}>
-          <Button type="submit">Apply filters</Button>
-          <Link href={basePath} className="inline-flex min-h-11 items-center text-small font-bold">Clear all</Link>
+        <div className="flex flex-wrap items-center gap-x-5">
+          <span className="text-small text-ink-muted">Topic: words of the projects’ titles, acronyms and EDF categories; drone also finds unmanned, UAS and UAV. Every word must be in one project.</span>
+          {activeOrgFilterCount(filters) > 0 && <ClearAll href={basePath} />}
         </div>
       </form>
     </FilterPanel>

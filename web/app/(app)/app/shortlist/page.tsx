@@ -1,3 +1,4 @@
+import { Joined, JoinedFoot } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import { Trash2 } from 'lucide-react';
 import { dataOrNull, getCurrentUser, listShortlist } from '@/lib/account';
@@ -25,20 +26,18 @@ function Item({ s, shared, clients }: { s: ShortlistItem; shared: boolean; clien
     <li className="flex flex-col gap-4 rounded-lg border border-transparent bg-surface p-5 sm:p-7">
       <ul className="m-0 list-none p-0"><ItemRow kind={s.kind} item={s.item} refId={s.ref} badge={client ? <Tag wrap>{client.name}</Tag> : undefined} /></ul>
       {/* WP-157: with client profiles the same form also gives the entry to a client (its own action, so the plain one is unchanged) */}
-      <form action={clients.length > 0 ? saveShortlistWithClient : saveShortlistItem} className="flex flex-col gap-3">
+      <form action={clients.length > 0 ? saveShortlistWithClient : saveShortlistItem}>
         <input type="hidden" name="kind" value={s.kind} />
         <input type="hidden" name="ref" value={s.ref} />
-        <div className="grid items-start gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
-          <div className="flex flex-col gap-3">
+        <Joined>
             <Select name="status" label="Status" options={STATUS_OPTIONS} defaultValue={s.status} />
             {clients.length > 0 && (
               <Select name="clientId" label="Client" defaultValue={s.clientId ?? ''}
                 options={[{ value: '', label: 'No client' }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} />
             )}
-          </div>
-          <Textarea name="note" label={shared ? 'Note (seen by your team, up to 500 characters)' : 'Note (private, up to 500 characters)'} maxLength={500} rows={3} defaultValue={s.note ?? ''} className="min-w-0" />
-        </div>
-        <div><Button type="submit" variant="secondary">Save changes</Button></div>
+          <Textarea name="note" label={shared ? 'Note (seen by your team, up to 500 characters)' : 'Note (private, up to 500 characters)'} maxLength={500} rows={3} defaultValue={s.note ?? ''} className="[--cell:320px] [--grow:3]" />
+          <JoinedFoot><Button type="submit" variant="secondary">Save changes</Button></JoinedFoot>
+        </Joined>
       </form>
       <form action={removeShortlistItem}>
         <input type="hidden" name="kind" value={s.kind} />

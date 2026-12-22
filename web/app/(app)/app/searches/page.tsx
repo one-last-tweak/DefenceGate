@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import { PLANS_FROM } from '@/lib/plans';
 import Link from 'next/link';
@@ -73,19 +74,23 @@ export default async function SearchesPage({ searchParams }: Props) {
                   </p>
                 )}
               </div>
-              <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 {s.mine !== false && (
-                  <form action={setSearchCadence} className="flex flex-wrap items-end gap-3">
+                  <form action={setSearchCadence} className="min-w-0 flex-[1_1_300px]">
                     <input type="hidden" name="id" value={s.id} />
-                    <Select name="cadence" label="Alerts" options={CADENCE_OPTIONS} defaultValue={s.cadence} className="min-w-44" />
-                    <Button type="submit" variant="secondary">Save</Button>
+                    <Joined>
+                    <Select name="cadence" label="Alerts" options={CADENCE_OPTIONS} defaultValue={s.cadence} />
+                    <JoinedAction><Button type="submit" variant="secondary">Save</Button></JoinedAction>
+                    </Joined>
                   </form>
                 )}
                 {s.mine !== false && clients.length > 0 && (
-                  <form action={setSearchClient} className="flex flex-wrap items-end gap-3" data-search-client>
+                  <form action={setSearchClient} className="min-w-0 flex-[1_1_300px]" data-search-client>
                     <input type="hidden" name="id" value={s.id} />
-                    <Select name="clientId" label="Client" options={clientOptions} defaultValue={s.clientId ?? ''} className="min-w-44" />
-                    <Button type="submit" variant="secondary">Save</Button>
+                    <Joined>
+                    <Select name="clientId" label="Client" options={clientOptions} defaultValue={s.clientId ?? ''} />
+                    <JoinedAction><Button type="submit" variant="secondary">Save</Button></JoinedAction>
+                    </Joined>
                   </form>
                 )}
                 <Link href={searchHref(s.kind, s.filters ?? {})} className="inline-flex min-h-11 items-center text-small font-bold">Open results</Link>

@@ -1,17 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { pace, visit } from './helpers';
+import { openMenu, pace, visit } from './helpers';
 
 /**
  * The main routes: status, title, headline, key text, no console error, no horizontal scroll, no e-mail address.
  * The same file runs in the `desktop` and the `mobile-375` project.
  */
 
-
-/** Below the `lg` breakpoint the filters sit behind a "Filters" button; open it so the text is on screen. */
-async function openFilters(page: import('@playwright/test').Page) {
-  const button = page.getByRole('button', { name: /^(Show|Hide) filters/ });
-  if (await button.isVisible() && (await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-}
 
 // WP-86: the home page's tenders finder (country, CPV, word) became the site search and the "Find a tender" task; the country
 // and CPV filters are on /tenders itself. WP-117: the tasks are the three question tiles; "What changed" left home for the menu's
@@ -53,7 +47,7 @@ test('/tenders: the Defence goods only switch travels in the URL and explains it
   await visit(page, '/tenders?goods=defence', { title: /tenders/i, h1: 'Tenders' });
   const box = page.getByLabel('Defence goods only');
   await expect(box).toBeChecked();
-  await openFilters(page);
+  await openMenu(page, 'Status and scope');
   await expect(page.getByText(/say defence themselves/i).first()).toBeVisible();
 });
 
@@ -122,7 +116,7 @@ test('/tenders: the default scope is defence-relevant, with counts, and an expli
   const relevant = page.getByLabel(/^All defence/);
   await expect(relevant).toBeChecked();
   // The three choices say how many each leads to; the count is a number, not a dash.
-  await openFilters(page);
+  await openMenu(page, 'Status and scope');
   await expect(page.getByLabel(/^Military goods and works/)).toBeVisible();
   await expect(page.getByLabel(/^Other purchases by armed forces/)).toBeVisible();
   await visit(page, '/tenders?scope=core', { title: /tenders/i, h1: 'Tenders' });

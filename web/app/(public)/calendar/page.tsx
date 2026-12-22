@@ -1,3 +1,6 @@
+import { Joined, JoinedAction, Segmented } from '@/components/dg/joined';
+import { JoinedMenu } from '@/components/dg/joined-menu';
+import { ClearAll, MenuDone, chosen } from '@/components/funding/filter-bar';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,7 +19,7 @@ import { BUYER_COUNTRY_CODES, countryName } from '@/lib/taxonomy';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/dg/feedback';
 import { PageHeader } from '@/components/dg/page-header';
-import { Choice, Fieldset, TextInput } from '@/components/dg/form';
+import { Choice, TextInput } from '@/components/dg/form';
 import { Button } from '@/components/dg/button';
 import { Icon } from '@/components/dg/icon';
 import { FilterNotices } from '@/components/dg/filter-notices';
@@ -35,7 +38,6 @@ const KINDS: { value: KindFilter; label: string }[] = [
   { value: 'tenders', label: 'Tenders' },
   { value: 'funding', label: 'Funding calls' },
 ];
-const FORM = 'flex flex-col gap-6 rounded-lg border border-transparent bg-surface p-5';
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -105,32 +107,35 @@ export default async function CalendarPage({ searchParams }: Props) {
       <PageHeader crumbs={[{ label: 'Home', href: '/' }, { label: 'Deadline calendar', href: '/calendar' }]} title="Deadline calendar"
         lead="The deadlines of open defence tenders and funding calls, soonest first; times in UTC." />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="flex flex-col gap-6">
         <div className="flex min-w-0 flex-col gap-4">
           <FilterPanel activeCount={(p.kind !== 'all' ? 1 : 0) + (p.countries.length > 0 ? 1 : 0) + Object.keys(p.tender).length}>
-            <form method="get" action="/calendar" role="search" aria-label="Filter the calendar" className={FORM}>
-              <Fieldset legend="Show">
-                {KINDS.map((k) => <Choice key={k.value} type="radio" name="kind" value={k.value} label={k.label} defaultChecked={p.kind === k.value} />)}
-              </Fieldset>
+            <form method="get" action="/calendar" role="search" aria-label="Filter the calendar" className="flex flex-col gap-2">
+              <Joined>
+              <Segmented className="[--cell:430px]" legend="Show" name="kind" options={KINDS} defaultValue={p.kind} />
               {countries.length > 0 && (
-                <Fieldset legend="Country">
+                <JoinedMenu legend="Country" count={p.countries.length} value={chosen(p.countries.map(countryName), 'Any country')}>
+                  <div className="flex flex-col">
                   {countries.map((c) => (
                     <Choice key={c} name="country" value={c} defaultChecked={p.countries.includes(c)}
                       label={<span className="inline-flex gap-2"><span className="font-mono text-mono-strong">{c}</span>{countryName(c)}</span>} />
                   ))}
-                </Fieldset>
+                </div>
+                  <MenuDone />
+                </JoinedMenu>
               )}
               {/* WP-106 (p04): the product code, on the calendar itself (it worked only through the link from /tenders) */}
-              <TextInput name="cpv" maxLength={200} label="CPV code (tenders)" placeholder="For example 353, 2461" defaultValue={p.tender.cpv?.join(', ') ?? ''}
-                hint="Funding calls have no code: with one, only tenders are listed." />
+              <TextInput name="cpv" maxLength={200} label="CPV code (tenders)" placeholder="For example 353, 2461" defaultValue={p.tender.cpv?.join(', ') ?? ''} />
+              <JoinedAction><Button type="submit">Apply filters</Button></JoinedAction>
+              </Joined>
               {/* The tender list's other filters this calendar came with travel with the form (WP-87). */}
               {[...new URLSearchParams(toTenderQuery({ ...p.tender, cpv: undefined, cpvMain: undefined }))].map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
               {p.tender.cpvMain && <input type="hidden" name="cpvMain" value="true" />}
               {p.view === 'month' && <input type="hidden" name="view" value="month" />}
               {p.view === 'month' && <input type="hidden" name="month" value={month} />}
-              <div className="flex flex-wrap items-center gap-3">
-                <Button type="submit">Apply filters</Button>
-                <Link href="/calendar" className="inline-flex min-h-11 items-center text-small font-bold">Clear all</Link>
+              <div className="flex flex-wrap items-center gap-x-5">
+                <span className="text-small text-ink-muted">Funding calls have no CPV code: with one, only tenders are listed.</span>
+                {(p.kind !== 'all' || p.countries.length > 0 || Object.keys(p.tender).length > 0) && <ClearAll href="/calendar" />}
               </div>
             </form>
           </FilterPanel>

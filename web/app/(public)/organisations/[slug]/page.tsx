@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -210,11 +211,13 @@ async function FundingTab({ slug }: { slug: string }) {
 function FilterForm({ base, tab, programme, country }: { base: string; tab: string; programme?: string; country?: string }) {
   const countries = Object.entries({ UA: 'Ukraine', ...BUYER_COUNTRIES }).sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label: `${label} (${value})` }));
   return (
-    <form method="get" action={base} aria-label="Filter this list" className="flex flex-wrap items-end gap-3">
+    <form method="get" action={base} aria-label="Filter this list">
+      <Joined>
       <input type="hidden" name="tab" value={tab} />
       <Select name="programme" label="Programme" placeholder="All programmes" options={PROGRAMME_CHOICES} defaultValue={programme ?? ''} />
       {tab === 'partners' && <Select name="country" label="Partner country" placeholder="All countries" options={countries} defaultValue={country ?? ''} />}
-      <Button type="submit" variant="secondary">Apply</Button>
+      <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+      </Joined>
     </form>
   );
 }

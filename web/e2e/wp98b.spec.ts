@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { visit } from './helpers';
+import { openMenu, visit } from './helpers';
 
 /**
  * WP-98b (persona round of 23 October 2026, section C items 5 to 7), on the demo build (lib/mock, NEXT_PUBLIC_DG_NOW 12 October 2026).
@@ -24,9 +24,9 @@ async function openFilters(page: Page) {
   if (await button.isVisible() && (await button.getAttribute('aria-expanded')) !== 'true') await button.click();
 }
 
-test('product groups for goods and services, and the deadline presets in sight', async ({ page }) => {
+test('product groups for goods and services, and the deadline presets one click away', async ({ page }) => {
   await visit(page, '/tenders', TENDERS);
-  await openFilters(page);
+  await openMenu(page, 'Product');
   const presets = page.locator('[data-cpv-presets]');
   await expect(presets.locator('[data-preset-group="goods"] a')).toHaveText([
     'Military electronics', 'Radar and sonar', 'Communications', 'Vehicles and parts', 'Ammunition, weapons, explosives and pyrotechnics',
@@ -37,15 +37,16 @@ test('product groups for goods and services, and the deadline presets in sight',
   await expect(presets.getByRole('link', { name: 'Uniforms, footwear and protective gear', includeHidden: true }))
     .toHaveAttribute('href', `/tenders?cpv=${encodeURIComponent('3581,181,182,183,188,351134,395')}`);
   await expect(presets.getByRole('link', { name: /^Ammunition/, includeHidden: true })).toHaveAttribute('href', `/tenders?cpv=${encodeURIComponent('353,2461')}`);
-  // the deadline presets are not inside the folded date range
+  // WP-180 (moved on purpose): the presets head the Deadline menu, one click away, over the dates
+  await openMenu(page, 'Deadline');
   const seven = page.locator('[data-deadline-presets] a', { hasText: 'Next 7 days' });
   await expect(seven).toBeVisible();
-  await expect(page.locator('details [data-deadline-presets]')).toHaveCount(0);
   await shot(page, 'tenders-presets');
+  await openMenu(page, 'Product');
   await presets.getByRole('link', { name: 'Transport and logistics' }).click();
   // WP-110: a services preset reads the main code only
   await expect(page).toHaveURL(/cpv=601%2C631%2C6352%2C637&cpvMain=true$/);
-  await openFilters(page);
+  await openMenu(page, 'Product');
   await expect(page.locator('[data-cpv-presets] a[aria-current="true"]')).toHaveText('Transport and logistics');
 });
 

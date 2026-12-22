@@ -1,3 +1,6 @@
+import { Button } from '@/components/dg/button';
+import { TextInput } from '@/components/dg/form';
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getUkrainePartners } from '@/lib/networks-api';
@@ -87,18 +90,14 @@ export default async function UkrainePartnersPage({ searchParams }: Props) {
       wide
     >
         <>
-          <form method="get" action="/networks/ukraine-partners" aria-label="Choose the first year" className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-label" htmlFor="since">Projects started in or after
-              <input id="since" name="since" type="number" min={2007} max={2100} defaultValue={data.since}
-                className="h-11 w-32 rounded-md border-strong border-input-edge bg-surface px-4 font-mono text-body text-ink" />
-            </label>
-            <label className="flex flex-col gap-1 text-label" htmlFor="ua-q">Project keyword
-              <input id="ua-q" name="q" type="search" maxLength={MAX_Q} defaultValue={q} placeholder="For example drone, cyber"
-                className="h-11 w-64 max-w-full rounded-md border-strong border-input-edge bg-surface px-4 text-body text-ink" />
-            </label>
+          <form method="get" action="/networks/ukraine-partners" aria-label="Choose the first year">
+            <Joined>
+            <TextInput id="since" name="since" type="number" min={2007} max={2100} label="Projects started in or after" defaultValue={data.since} />
+            <TextInput id="ua-q" name="q" type="search" maxLength={MAX_Q} label="Project keyword" defaultValue={q} placeholder="For example drone, cyber" className="[--grow:2]" />
             {all && <input type="hidden" name="programme" value="all" />}
             {!all && codes.join() !== DEFENCE_PROGRAMMES.join() && <input type="hidden" name="programme" value={codes.join(',')} />}
-            <button type="submit" className="inline-flex min-h-11 items-center rounded-pill border-strong border-ink bg-surface px-5 text-small font-bold text-ink">Apply</button>
+            <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+            </Joined>
           </form>
           <p role="status" className="m-0 max-w-prose rounded-lg border border-transparent bg-surface p-4 text-body">
             {all ? (

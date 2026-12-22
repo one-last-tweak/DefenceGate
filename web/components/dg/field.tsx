@@ -9,16 +9,16 @@ export interface FieldProps { label?: string; hint?: string; error?: string; cla
 
 export function Field({ id, label, hint, error, className, children }: FieldProps & { id: string; children: React.ReactNode }) {
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
+    <div className={cn('dg-field flex flex-col gap-1', className)}>
       {/* WP-150: the label 8 px above its control (4 of its own, 4 of the gap); the hint stays 4 px under it */}
-      {label && <label htmlFor={id} className="mb-1 text-label text-ink">{label}</label>}
+      {label && <label htmlFor={id} className="dg-label mb-1 text-label text-ink">{label}</label>}
       {children}
       {error ? (
-        <span id={`${id}-help`} className="flex items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{error}</span>
-      ) : hint ? <span id={`${id}-help`} className="text-small text-ink-muted">{hint}</span> : null}
+        <span id={`${id}-help`} className="dg-help flex items-center gap-1 text-small text-alert"><Icon icon={CircleAlert} size="inline" />{error}</span>
+      ) : hint ? <span id={`${id}-help`} className="dg-help text-small text-ink-muted">{hint}</span> : null}
     </div>
   );
 }
 
 export const boxCls = (error?: string, disabled?: boolean, pill?: boolean) =>
-  cn(BOX, pill ? 'rounded-pill' : 'rounded-md', error ? 'border-alert' : 'border-input-edge', disabled && 'bg-surface-inset');
+  cn('dg-box', BOX, pill ? 'rounded-pill' : 'rounded-md', error ? 'border-alert' : 'border-input-edge', disabled && 'bg-surface-inset');

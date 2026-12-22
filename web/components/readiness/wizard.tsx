@@ -6,9 +6,8 @@ import { ArrowLeft, ArrowRight, Download, Trash2, Upload } from 'lucide-react';
 import { BUYER_COUNTRIES } from '@/lib/taxonomy';
 import { CERTIFICATES, EU_QUESTION, HEADCOUNT_BANDS, STATUS_LABEL, controlChoice, holds, withHeld, exportProfile, firstStepToAnswer, importProfile, isEu, kindOf, pctProblem, unanswered, visibleCodes, withControlChoice, withKind, type Profile, type Status } from '@/lib/profile';
 import { requirementSlug } from '@/lib/readiness';
-import { cn } from '@/lib/utils';
 import { Callout } from '@/components/dg/blocks';
-import { CARD_PADDING, CARD_SURFACE } from '@/components/dg/card';
+import { Segmented } from '@/components/dg/joined';
 import { Button } from '@/components/dg/button';
 import { Choice, Fieldset, Select, TextInput } from '@/components/dg/form';
 import { useProfile } from './use-readiness';
@@ -26,10 +25,13 @@ export const SIZE_OPTIONS = [
 ];
 const STEPS = ['Your company', 'Ownership and control', 'Products and regime', 'Certifications held', 'Classified work and exports'] as const;
 
-/** Three radios in a fieldset: the shape of most questions. An `error` is tied to the group and marks its radios invalid. */
+/** The shape of most questions: short answers side by side (WP-180), long ones one under another. An `error` is tied to the group and marks its radios invalid. */
 export function Radios<T extends string>({ legend, hint, name, value, options, onChange, error }: {
   legend: string; hint?: string; name: string; value: T | ''; options: { value: T; label: string; hint?: string }[]; onChange: (v: T) => void; error?: string;
 }) {
+  if (options.length <= 5 && options.every((o) => !o.hint && o.label.length <= 28)) {
+    return <Segmented id={`q-${name}`} legend={legend} hint={hint} error={error} name={name} options={options} value={value} onChange={(v) => onChange(v as T)} />;
+  }
   return (
     <Fieldset id={`q-${name}`} legend={legend} hint={hint} error={error}>
       {options.map((o) => (
@@ -170,7 +172,7 @@ export function ComponentShareQuestion({ profile, update }: { profile: Profile; 
       <Radios legend="What share of the estimated cost of the components of your end product originates outside the EU, the EEA EFTA states and Ukraine?" name="component-band"
         hint="For the main end product you would supply, as a share of the estimated cost of its components, not of the contract value. EDIP, the Ukraine Support Instrument and SAFE allow at most 35 %."
         value={profile.componentBand} options={[...COMPONENT_BAND_OPTIONS]} onChange={(v) => update((p) => ({ ...p, componentBand: v }))} />
-      <TextInput className="max-w-form" label="Share of component cost from outside the EU, the EEA EFTA states and Ukraine, if you know it exactly (%, optional)" inputMode="decimal" maxLength={12}
+      <TextInput label="Share of component cost from outside the EU, the EEA EFTA states and Ukraine, if you know it exactly (%, optional)" inputMode="decimal" maxLength={12}
         hint="A figure typed here is used instead of the choice above."
         value={profile.componentPct} onChange={(e) => { const v = e.target.value; update((p) => ({ ...p, componentPct: v })); }}
         error={pctProblem(profile.componentPct) ?? undefined} />
@@ -277,17 +279,15 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
       )}
 
       {/* The shape of a titled Card (step name in its own column from lg, the questions in one reading measure beside it); a form cannot be a Card, and the heading takes focus. */}
-      <form ref={formRef} className={cn('card-titled min-w-0', CARD_SURFACE)} onSubmit={(e) => { e.preventDefault(); next(); }} aria-label={STEPS[current - 1]}>
-        <div className="card-head flex min-h-14 items-center border-b border-line px-5 py-3 sm:px-6">
-          <h2 ref={headingRef} tabIndex={-1} className="m-0 text-h3">{STEPS[current - 1]}</h2>
+      <form ref={formRef} className="joined-stack" onSubmit={(e) => { e.preventDefault(); next(); }} aria-label={STEPS[current - 1]}>
+        <div className="joined-head">
+          <h2 ref={headingRef} tabIndex={-1} className="m-0 text-h4">{STEPS[current - 1]}</h2>
         </div>
-        <div className={cn('card-body flex min-w-0 flex-col gap-6', CARD_PADDING)}>
-
         {current === 1 && (
-          <div className="flex flex-col gap-4">
-            <TextInput className="max-w-form" label="Company name (optional)" hint="Shown on your results page. It never leaves this browser." maxLength={120}
+          <div className="qrows">
+            <TextInput label="Company name (optional)" hint="Shown on your results page. It never leaves this browser." maxLength={120}
               value={profile.name} onChange={(e) => set('name', e.target.value)} autoComplete="organization" />
-            <Select className="max-w-form" label="Country where your company is established" hint="Where it is registered. Most rules start here." placeholder="Choose a country"
+            <Select label="Country where your company is established" hint="Where it is registered. Most rules start here." placeholder="Choose a country"
               options={COUNTRY_OPTIONS} value={profile.country} aria-required="true"
               error={needCountry ? 'Choose a country to go on.' : undefined}
               onChange={(e) => { setNeedCountry(false); set('country', e.target.value); }} />
@@ -309,14 +309,14 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
         )}
 
         {current === 2 && (
-          <div className="flex flex-col gap-5">
+          <div className="qrows">
             <Radios legend="Where are your company's executive management structures?" name="management"
               hint="The place from which the company is actually run."
               value={profile.management}
               options={[...MANAGEMENT_OPTIONS]}
               onChange={(v) => { setNeedManagement(false); set('management', v); }} />
             {profile.management === 'other' && (
-              <Select className="max-w-form" label="Country of the executive management" placeholder="Choose a country" options={COUNTRY_OPTIONS}
+              <Select label="Country of the executive management" placeholder="Choose a country" options={COUNTRY_OPTIONS}
                 value={profile.managementCountry} aria-required="true"
                 error={needManagement && !profile.managementCountry ? 'Choose the country of the executive management to go on.' : undefined}
                 onChange={(e) => { setNeedManagement(false); set('managementCountry', e.target.value); }} />
@@ -340,7 +340,7 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
         )}
 
         {current === 3 && (
-          <div className="flex flex-col gap-5">
+          <div className="qrows">
             <Callout title="Two export regimes, and why we ask">
               <p className="m-0">Dual-use items can be used for both civil and military purposes and are listed in Annex I of Regulation (EU) 2021/821. Military goods are on the Common Military List. A product can be in the military regime and not the dual-use one.</p>
               <p className="m-0">Customs codes do not settle it. You decide from your product&rsquo;s datasheet and, if unsure, ask the competent authority. This service asks which regime applies, never what the product does.</p>
@@ -379,15 +379,15 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
         )}
 
         {current === 4 && (
-          <div className="flex flex-col gap-4">
+          <div className="qrows">
             <p className="m-0 max-w-prose text-small text-ink-muted">
               Say what you already hold. Anything you leave as it is counts as not held. “Not applicable to us” leaves that rule out of your result; it does not count as holding it.
             </p>
             {visibleCodes(profile.country).map((code) => {
               const r = byCode.get(code);
               return (
-                <div key={code} className="flex flex-col gap-1">
-                  <Select className="max-w-form" label={r?.name ?? code} hint={r?.summary} options={(Object.keys(STATUS_LABEL) as Status[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
+                <div key={code} className="qrow flex flex-col gap-1">
+                  <Select label={r?.name ?? code} hint={r?.summary} options={(Object.keys(STATUS_LABEL) as Status[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
                     value={profile.statuses[code] ?? 'not_held'}
                     onChange={(e) => update((p) => ({ ...p, statuses: { ...p.statuses, [code]: e.target.value as Status } }))} />
                   <a href={`/requirements/${requirementSlug(code)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-small font-semibold">
@@ -407,7 +407,7 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
         )}
 
         {current === 5 && (
-          <div className="flex flex-col gap-5">
+          <div className="qrows">
             <Radios legend="Will you handle classified information in a contract?" name="classified" value={profile.classified}
               options={[...YES_NO_UNSURE]} onChange={(v) => set('classified', v)} />
             <Radios legend="Do you export, or plan to export, your product?" name="export" value={profile.exportIntent}
@@ -422,10 +422,9 @@ export function Wizard({ requirements }: { requirements: WizardRequirement[] }) 
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="joined-foot justify-between">
           {current > 1 ? <Button variant="secondary" icon={ArrowLeft} onClick={() => go(current - 1)}>Back</Button> : <span />}
           <Button type="submit" iconRight={ArrowRight}>{current === 5 ? 'See my results' : 'Next'}</Button>
-        </div>
         </div>
       </form>
 

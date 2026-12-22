@@ -1,3 +1,4 @@
+import { Cell, Joined, JoinedAction, Segmented, Switch } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PLANS_FROM } from '@/lib/plans';
@@ -23,7 +24,6 @@ import { AboutData } from '@/components/dg/about-data';
 import { NoteLine } from '@/components/dg/blocks';
 import { SaveSearch } from '@/components/account/save-search';
 import { EndingRow } from '@/components/tenders/contract-period';
-import { cn } from '@/lib/utils';
 
 // The paid part reads the visitor's session (lib/account.ts), so the page is rendered per request.
 export const dynamic = 'force-dynamic';
@@ -42,27 +42,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 function Filters({ f }: { f: EndingFilters }) {
   return (
-    <form method="get" action="/tenders/ending" aria-label="Filter the contracts ending soon" className="flex flex-col gap-3">
+    <form method="get" action="/tenders/ending" aria-label="Filter the contracts ending soon">
       {f.buyer && <input type="hidden" name="buyer" value={f.buyer} />}
-      <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
-        <legend className="mb-2 text-label text-ink-muted">Ends within</legend>
-        {WITHIN.map((w) => (
-          <label key={w} className={cn('inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-body',
-            w === f.within ? 'border-accent-text font-bold text-ink' : 'border-line text-ink-muted')}>
-            <input type="radio" name="within" value={w} defaultChecked={w === f.within} className="h-4 w-4" />
-            {w} months
-          </label>
-        ))}
-      </fieldset>
-      <div className="flex flex-wrap items-end gap-3">
-        <TextInput name="country" label="Buyer country" defaultValue={f.country} maxLength={60} placeholder="For example DE or Germany" className="w-full sm:w-64" />
-        <TextInput name="cpv" label="CPV code or its start" defaultValue={f.cpv} maxLength={40} inputMode="numeric" placeholder="For example 3541" className="w-full sm:w-56" />
-        <label className="inline-flex min-h-11 items-center gap-2 text-body text-ink">
-          <input type="checkbox" name="estimated" value="true" defaultChecked={f.estimated} className="h-4 w-4" />
-          Include estimated end dates
-        </label>
-        <Button type="submit" variant="secondary">Apply</Button>
-      </div>
+      <Joined>
+        <Segmented className="[--cell:330px]" legend="Ends within" name="within" options={WITHIN.map((w) => ({ value: String(w), label: `${w} months` }))} defaultValue={String(f.within)} />
+        <TextInput name="country" label="Buyer country" defaultValue={f.country} maxLength={60} placeholder="For example DE or Germany" className="[--cell:250px]" />
+        <TextInput name="cpv" label="CPV code or its start" defaultValue={f.cpv} maxLength={40} inputMode="numeric" placeholder="For example 3541" />
+        <Cell className="[--cell:260px]"><Switch name="estimated" value="true" label="Include estimated end dates" defaultChecked={f.estimated} /></Cell>
+        <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+      </Joined>
     </form>
   );
 }

@@ -9,6 +9,7 @@ import { useFit } from '@/lib/fit-hooks';
 import { fitFor, isLoaded, lookupFailed } from '@/lib/fit-store';
 import type { Call } from '@/lib/types';
 import { Select } from '@/components/dg/form';
+import { Joined } from '@/components/dg/joined';
 import { Icon } from '@/components/dg/icon';
 import { COUNTRY_OPTIONS } from '@/components/readiness/wizard';
 import { useProfile } from '@/components/readiness/use-readiness';
@@ -118,17 +119,17 @@ export function ApplySummary({ call }: { call: Pick<Call, 'id' | 'programme' | '
   return (
     <section aria-labelledby="apply-summary" data-apply-summary className="flex max-w-prose flex-col gap-2 rounded-lg border border-line bg-surface p-4">
       <h2 id="apply-summary" className="m-0 text-h4">Can I apply?</h2>
-      <div className="grid gap-3 sm:grid-cols-2 print:hidden">
+      <Joined className="print:hidden">
         <Select label="Your country" placeholder="Choose your country" options={COUNTRY_OPTIONS} value={answers.country}
           onChange={(e) => c.set({ country: e.target.value })} />
         <Select label="Your kind of organisation" placeholder="Choose" options={ORG_TYPES} value={answers.orgType}
           onChange={(e) => c.set({ orgType: e.target.value as Answers['orgType'] })} />
         {asksUaPartner(call, answers.country, call.documentEligibility?.facts as EligibilityFacts | undefined) && (
-          <Select label="Does a legal entity established in Ukraine take part with you?" placeholder="Choose" className="sm:col-span-2"
+          <Select label="Does a legal entity established in Ukraine take part with you?" placeholder="Choose" className="[--cell:100%]"
             options={[{ value: 'yes', label: 'Yes, with its executive management in Ukraine' }, { value: 'no', label: 'No' }, { value: 'unsure', label: 'Not sure' }]}
             value={answers.uaPartner ?? ''} onChange={(e) => c.set({ uaPartner: e.target.value as Answers['uaPartner'] })} />
         )}
-      </div>
+      </Joined>
       <div aria-live="polite" className="flex flex-col gap-1">
         {c.profileMode && <ProfileVerdict id={call.id} />}
         {!c.profileMode && r && answers.country && (

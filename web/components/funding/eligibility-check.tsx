@@ -128,14 +128,14 @@ export function EligibilityCheck({ facts, documentUrl, readAt, basis = 'call_doc
         </p>
       ) : (
         <>
-      <form className="flex flex-col gap-3 rounded-md border border-line p-4" onSubmit={(e) => e.preventDefault()} aria-label="Check your company against this call">
+      <form className="flex flex-col gap-3" onSubmit={(e) => e.preventDefault()} aria-label="Check your company against this call">
         <h3 className="m-0 text-h4">Check your company</h3>
         <p className="m-0 text-small text-ink-muted">
           {held && !edited
             ? 'Filled in from the profile saved in this browser: country, size and control. Change an answer to try another case. Nothing is sent or saved from here. Your profile does not say whether you already have consortium partners, so that one is yours to answer.'
             : 'Your answers stay in this page. Nothing is sent or saved.'}
         </p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="joined-stack qrows">
           <Select label="Where is your organisation established?" placeholder="Choose" options={COUNTRY_OPTIONS} value={p.country} onChange={(e) => set('country', e.target.value)} />
           <Select label="What kind of organisation?" placeholder="Choose" options={TYPES} value={p.orgType} onChange={(e) => set('orgType', e.target.value as Profile['orgType'])} />
           <Select label="Do you already have consortium partners?" placeholder="Choose" options={TRI} value={p.hasPartners} onChange={(e) => set('hasPartners', e.target.value as Profile['hasPartners'])} />

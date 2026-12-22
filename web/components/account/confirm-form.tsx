@@ -6,6 +6,7 @@ import { confirmAddress, type ConfirmState } from '@/app/(public)/auth/verify/ac
 import { Button } from '../dg/button';
 import { TextInput } from '../dg/form';
 import { Icon } from '../dg/icon';
+import { Joined } from '../dg/joined';
 import { planSentence } from '@/lib/plans';
 
 const initial: ConfirmState = { status: 'idle' };
@@ -47,11 +48,11 @@ export function ConfirmForm({ token, payOpen = false }: { token: string; payOpen
     );
   }
   return (
-    <form action={action} className="flex max-w-form flex-col gap-4 rounded-lg border border-transparent bg-surface p-5 sm:p-7">
+    <form action={action} className="flex w-full max-w-[460px] flex-col gap-4">
       <p className="m-0 text-body text-ink-muted">Confirm that this e-mail address is yours to finish creating your account.</p>
       <input type="hidden" name="token" value={token} />
-      <TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required
-        label="The password you chose for this account" />
+      <Joined><TextInput name="password" type="password" autoComplete="current-password" maxLength={1024} required
+        label="The password you chose for this account" /></Joined>
       {state.status === 'wrong_password' && (
         <p role="alert" className="m-0 flex items-center gap-1 text-small text-alert">
           <Icon icon={CircleAlert} size="inline" />That is not the password this account was created with. If you do not remember it, create the account again.
@@ -67,7 +68,7 @@ export function ConfirmForm({ token, payOpen = false }: { token: string; payOpen
           <Icon icon={CircleAlert} size="inline" />The service is temporarily unavailable. Try again in a few minutes.
         </p>
       )}
-      <div><Button type="submit" disabled={pending}>{pending ? 'Confirming' : 'Confirm my address'}</Button></div>
+      <div><Button type="submit" fullWidth disabled={pending}>{pending ? 'Confirming' : 'Confirm my address'}</Button></div>
     </form>
   );
 }

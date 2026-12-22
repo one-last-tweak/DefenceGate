@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '@/components/dg/joined';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
@@ -186,27 +187,25 @@ export default async function BuyerDetailPage({ params, searchParams }: Props) {
       {/* WP-144: one unit of the body (the names its notices state), each with its tenders; a GET form of its own (works without
           script), which carries the CPV filter, as the CPV form carries the unit */}
       {units.length > 0 && (
-        <form method="get" action={`/buyers/${buyer.slug}`} aria-label="Choose a unit of this buyer"
-          className="flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-5 sm:flex-row sm:items-end" data-buyer-unit-form>
+        <form method="get" action={`/buyers/${buyer.slug}`} aria-label="Choose a unit of this buyer" data-buyer-unit-form>
+          <Joined>
           <Select name="unit" label="Unit" placeholder={`All units (${formatNumber(archived)})`} defaultValue={unit?.key ?? ''}
-            options={unitOptions(units)} className="min-w-0 sm:min-w-72 sm:max-w-xl" data-buyer-unit />
+            options={unitOptions(units)} className="[--cell:260px]" data-buyer-unit />
           {cpv && <input type="hidden" name="cpv" value={cpv.join(',')} />}
-          <Button type="submit" variant="secondary">Apply</Button>
+          <JoinedAction><Button type="submit" variant="secondary">Apply</Button></JoinedAction>
+          </Joined>
         </form>
       )}
-      <form method="get" action={`/buyers/${buyer.slug}`} role="search" aria-label="Filter this buyer's tenders"
-        className="flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-5 sm:flex-row sm:items-start" data-buyer-cpv>
+      <form method="get" action={`/buyers/${buyer.slug}`} role="search" aria-label="Filter this buyer's tenders" data-buyer-cpv>
+        <Joined>
         <TextInput name="cpv" maxLength={200} label="This buyer's tenders under a CPV code" placeholder="For example 357 or 35700000"
-          defaultValue={cpv?.join(', ') ?? ''} className="sm:min-w-72" hint="Starts with the digits you enter; separate several with commas. The figures above stay all of its tenders." />
+          defaultValue={cpv?.join(', ') ?? ''} className="[--cell:260px]" hint="Starts with the digits you enter; separate several with commas. The figures above stay all of its tenders." />
         {unit && <input type="hidden" name="unit" value={unit.key} />}
-        {/* F-10: the button lines up with the field, not with the hint under it (a label's height of space above it, as the field has) */}
-        <div className="flex flex-col gap-1">
-        <span aria-hidden="true" className="invisible mb-1 hidden text-label sm:block">&nbsp;</span>
-        <div className="flex items-center gap-3">
+        <JoinedAction>
           <Button type="submit" variant="secondary">Apply</Button>
           {cpv && <Link href={`/buyers/${buyer.slug}${toTenderQuery({ unit: unit?.key, sort: undefined })}`} className="inline-flex min-h-11 items-center text-small font-bold">Clear</Link>}
-        </div>
-        </div>
+        </JoinedAction>
+        </Joined>
       </form>
       {narrowed && (
         <p className="m-0 max-w-prose text-body" role="status" data-buyer-narrowed>

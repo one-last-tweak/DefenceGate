@@ -9,7 +9,7 @@ import type { SellForm } from '@/lib/sell-report-api';
 import { Button } from '@/components/dg/button';
 import { Choice, Fieldset, Select, TextInput } from '@/components/dg/form';
 import { PrintButton } from '@/components/dg/print-button';
-import { CARD_PADDING, CARD_SURFACE } from '@/components/dg/card';
+import { Joined } from '@/components/dg/joined';
 import { CpvPicker } from '@/components/readiness/supplier';
 import { COUNTRY_OPTIONS, EXPORT_OPTIONS, Radios, YES_NO_UNSURE } from '@/components/readiness/wizard';
 import { useProfile } from '@/components/readiness/use-readiness';
@@ -88,28 +88,30 @@ export function SellReportForm({ kept }: { kept: SellForm | null }) {
       onChange={(e) => set('held', e.target.checked ? [...s.held, h.key] : s.held.filter((x) => x !== h.key))} />
   );
   return (
-    <form noValidate aria-label="Your company" className={`flex flex-col gap-5 ${CARD_SURFACE} ${CARD_PADDING}`} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form noValidate aria-label="Your company" className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       <div ref={top} tabIndex={-1} role={error ? 'alert' : undefined}>{error && <p className="m-0 font-semibold text-alert" data-sr-error>{error}</p>}</div>
+      <Joined>
       <TextInput label="Company name (optional, printed on the cover)" maxLength={120} value={s.name} onChange={(e) => set('name', e.target.value)} />
-      <Select className="max-w-form" label="Country where your company is established" placeholder="Choose a country" options={COUNTRY_OPTIONS}
+      <Select label="Country where your company is established" placeholder="Choose a country" options={COUNTRY_OPTIONS}
         value={s.country} aria-required="true" onChange={(e) => set('country', e.target.value)} />
       <CpvPicker required codes={s.cpv} onChange={(codes) => set('cpv', codes)} />
-      <TextInput className="max-w-form" label="NACE code of your main activity (optional)" maxLength={12} value={s.nace} onChange={(e) => set('nace', e.target.value)} />
+      <TextInput label="NACE code of your main activity (optional)" maxLength={12} value={s.nace} onChange={(e) => set('nace', e.target.value)} />
       <Radios legend="Size of your company" name="size" value={s.size} hint="Small or medium: fewer than 250 staff and a turnover of at most EUR 50 million (Commission Recommendation 2003/361/EC)."
         options={[{ value: 'sme', label: 'Small or medium' }, { value: 'large', label: 'Large' }]} onChange={(v) => set('size', v)} />
-      <Fieldset id="q-held" legend="Certificates and registrations you hold" hint="An unticked one counts as not held.">
+      <Fieldset columns id="q-held" legend="Certificates and registrations you hold" hint="An unticked one counts as not held.">
         {[...CERTIFICATES, ...REGISTRATIONS].filter((h) => !h.esOnly || s.country === 'ES').map(box)}
       </Fieldset>
       <Radios legend="Do you export, or plan to export, your product?" name="exports" value={s.exports as never} options={[...EXPORT_OPTIONS]} onChange={(v) => set('exports', v)} />
       <Radios legend="Will you need access to classified information in a contract?" name="classified" value={s.classified} options={[...YES_NO_UNSURE]} onChange={(v) => set('classified', v)} />
       <Radios legend="Does your product contain US-origin parts, software or technology?" name="us" value={s.usComponents} options={[...YES_NO_UNSURE]} onChange={(v) => set('usComponents', v)} />
-      <div className="flex flex-col gap-2 rounded-md border border-line p-4" data-sr-consent>
+      <div className="joined-wide joined-cell gap-2" data-sr-consent>
         <Choice label="Keep these answers on DefenceGate Hub's server for my next report" checked={s.consent} onChange={(e) => set('consent', e.target.checked)}
           hint="Unticked (the default), the answers are used for this report only: sent to make it, kept in no log and no database, and lost when you leave this page. Ticked, they are kept with your account until you delete them here or delete the account." />
         {kept && (
           <div><Button type="button" variant="secondary" onClick={() => { void forgetForm().then(() => { set('consent', false); }); }}>Delete the answers kept on the server</Button></div>
         )}
       </div>
+      </Joined>
       <div><Button type="submit" iconRight={ArrowRight} disabled={busy}>{busy ? 'Making the report…' : 'Make the report'}</Button></div>
     </form>
   );

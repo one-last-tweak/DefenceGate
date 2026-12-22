@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { visit } from './helpers';
+import { openMenu, visit } from './helpers';
 
 /**
  * WP-91 (UX audit of 22 October 2026, section 6: the funding path), on the demo build (lib/mock, NEXT_PUBLIC_DG_NOW 12 October 2026).
@@ -24,11 +24,6 @@ const PROFILE = {
   uaOccupied: '', uaPartner: '', seapPartner: '', regime: 'dual_use', componentPct: '', restricted: '', uaEeaComponents: '', safeRole: 'other_supplier',
   statuses: {}, classified: 'no', exportIntent: 'none',
 };
-
-async function openFilters(page: Page) {
-  const button = page.getByRole('button', { name: /^(Show|Hide) filters/ });
-  if (await button.isVisible() && (await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-}
 
 async function shot(page: Page, name: string) {
   if (!SHOTS) return;
@@ -92,7 +87,7 @@ test('a Ukraine Support Instrument call is labelled EDIP USI, and has a filter o
   await expect(cards.first().getByText('EDIP USI', { exact: true })).toBeVisible();
   await expect(cards.first().getByText('Open to Ukraine', { exact: true })).toBeVisible();
   await expect(cards.first().getByText('EDF', { exact: true })).toHaveCount(0);
-  await openFilters(page);
+  await openMenu(page, 'Programme');
   await expect(page.getByRole('checkbox', { name: 'EDIP USI (Ukraine Support Instrument)' })).toBeAttached();
   await shot(page, 'funding-usi-label');
 });

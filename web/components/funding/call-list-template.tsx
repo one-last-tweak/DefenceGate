@@ -13,7 +13,7 @@ import { CallCard } from '../dg/cards';
 import { Pagination } from '../dg/pagination';
 import { Button } from '../dg/button';
 import { ResultTools } from '../dg/download-link';
-import { FILTER_COLUMN, SkipToResults } from '../dg/list-page';
+import { FILTER_BLOCK, SkipToResults, TOOL_ROW } from '../dg/list-page';
 import { FilterNotices } from '../dg/filter-notices';
 import { Icon } from '../dg/icon';
 import { FilterBar, type FilterGroup } from './filter-bar';
@@ -98,13 +98,10 @@ export function CallListTemplate({
       )}
 
       <LiveListScope>
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-        <div className={FILTER_COLUMN}>
+      <div className="flex flex-col gap-6">
+        <div className={FILTER_BLOCK}>
           <FilterBar filters={filters} basePath={basePath} hide={hide} view={view === 'calendar' ? view : undefined}
             countries={fundersWithCoverage(health.sources, filters.country)} cascadeTotal={result.cascadeTotal} ukraineTotal={result.ukraineTotal} uaNoFundingTotal={result.uaNoFundingTotal} />
-          {saveSearch}
-          {exportHref && result.total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} icsHref={filters.status === 'closed' ? undefined : icsHref} className="hidden lg:flex" total={result.total} status={filters.status} />}
-          {result.total > 0 && filters.status !== 'closed' && subscribe && <div className="hidden lg:block">{subscribe}</div>}
         </div>
 
         <ResultsRegion id="results" tabIndex={-1} aria-labelledby="results-heading" className="flex min-w-0 flex-col gap-4 outline-none">
@@ -128,8 +125,13 @@ export function CallListTemplate({
           </div>
 
           <FilterNotices notices={notices} />
-          {/* Below lg the filters are folded away and the column is one. WP-106 (p09): the tools before the results, not after 38,000 px of them. */}
-          {exportHref && result.total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} icsHref={filters.status === 'closed' ? undefined : icsHref} className="lg:hidden" compact total={result.total} status={filters.status} />}
+          {/* WP-106 (p09): the tools before the results, not after 38,000 px of them. */}
+          {(saveSearch || (exportHref && result.total > 0)) && (
+            <div className={TOOL_ROW}>
+              {saveSearch && <div data-extra>{saveSearch}</div>}
+              {exportHref && result.total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} icsHref={filters.status === 'closed' ? undefined : icsHref} compact total={result.total} status={filters.status} />}
+            </div>
+          )}
           {view === 'list' && result.total > 0 && <FitFilter whole={whole} />}
           {result.search && result.search.alsoSearched.length > 0 && (
             <p className="m-0 text-small text-ink-muted">Also searched: {result.search.alsoSearched.join(', ')}.</p>
@@ -183,7 +185,7 @@ export function CallListTemplate({
             <Pagination page={result.page} total={result.total} pageSize={result.pageSize}
               hrefFor={(p) => `${basePath}${toQuery({ ...filters, page: p })}`} />
           )}
-          {result.total > 0 && filters.status !== 'closed' && subscribe && <div className="lg:hidden">{subscribe}</div>}
+          {result.total > 0 && filters.status !== 'closed' && subscribe}
         </ResultsRegion>
       </div>
       </LiveListScope>

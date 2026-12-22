@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, X } from 'lucide-react';
+import { ChevronDown, ArrowRight, X } from 'lucide-react';
 import { CODE_SETS, cpvDictionaryTitle, cpvSearch, productNote, setUpdate, type CodeSet } from '@/lib/cpv';
 import {
   CERTIFICATES, CPV_MAX, CPV_MIN, DE_QUESTIONS, DUAL_USE_QUESTION, ES_CLEARANCES, EXPORT_HOLDING, ES_QUESTIONS, EU_QUESTION, PROCESSES, REGISTRATIONS, SERVICE_PROCESSES, clearanceAnswer,
@@ -10,7 +10,7 @@ import {
   type Answer, type EsQuestion, type Holding, type Profile, type Supplier,
 } from '@/lib/profile';
 import { cn } from '@/lib/utils';
-import { CARD_PADDING, CARD_SURFACE } from '@/components/dg/card';
+import { Joined } from '@/components/dg/joined';
 import { Button } from '@/components/dg/button';
 import { Choice, Fieldset, Select, TextInput } from '@/components/dg/form';
 import { COUNTRY_OPTIONS, ComponentOriginQuestions, ComponentShareQuestion, ControlQuestion, EXPORT_OPTIONS, InvestorQuestion, LEGAL_FORM_OPTIONS, MANAGEMENT_OPTIONS, Radios, SAFE_ROLE_OPTIONS, SizeQuestions, YES_NO_UNSURE } from './wizard';
@@ -26,11 +26,14 @@ export const ES_REGIONS = [
 ].map(([value, label]) => ({ value, label }));
 
 /** One block of the page: a card with its own heading (the shape of a wizard step). */
+/** One part of the profile: open at first, folds away once it is done. */
 function Part({ title, id, children }: { title: string; id: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className={cn('min-w-0', CARD_SURFACE)}>
-      <div className="flex min-h-14 items-center border-b border-line px-5 py-3 sm:px-6"><h2 id={id} className="m-0 text-h3">{title}</h2></div>
-      <div className={cn('flex min-w-0 flex-col gap-5', CARD_PADDING)}>{children}</div>
+    <section aria-labelledby={id}>
+      <details open className="group/part">
+        <summary><h2 id={id} className="m-0 text-h4">{title}</h2><ChevronDown size={18} aria-hidden="true" className="shrink-0 transition-transform duration-dg group-open/part:rotate-180" /></summary>
+        <Joined>{children}</Joined>
+      </details>
     </section>
   );
 }
@@ -108,22 +111,23 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {problems.map((x) => (
                 <li key={x.id}><a href={`#${x.id}`} className="inline-flex min-h-11 items-center font-semibold"
-                  onClick={(e) => { e.preventDefault(); document.getElementById(x.id)?.focus(); }}>{x.text}</a></li>
+                  onClick={(e) => { e.preventDefault(); const el = document.getElementById(x.id); const part = el?.closest('details'); if (part) part.open = true; el?.focus(); }}>{x.text}</a></li>
               ))}
             </ul>
           </div>
         )}
       </div>
 
+      <div className="joined-stack">
       <Part title="Your company" id="sp-company">
-        <Select id="sp-country" className="max-w-form" label="Country where your company is established" placeholder="Choose a country" options={COUNTRY_OPTIONS}
+        <Select id="sp-country" label="Country where your company is established" placeholder="Choose a country" options={COUNTRY_OPTIONS}
           value={profile.country} aria-required="true" error={errorOf('sp-country')}
           onChange={(e) => update((p) => ({ ...p, country: e.target.value, supplier: { ...p.supplier, region: '' } }))} />
         {es
-          ? <Select className="max-w-form" label="Region (optional)" placeholder="Choose a region" options={ES_REGIONS} value={s.region} onChange={(e) => setS('region', e.target.value)} />
-          : <TextInput className="max-w-form" label="Region (optional)" maxLength={60} value={s.region} onChange={(e) => setS('region', e.target.value)} />}
+          ? <Select label="Region (optional)" placeholder="Choose a region" options={ES_REGIONS} value={s.region} onChange={(e) => setS('region', e.target.value)} />
+          : <TextInput label="Region (optional)" maxLength={60} value={s.region} onChange={(e) => setS('region', e.target.value)} />}
         <SizeQuestions profile={profile} update={update} />
-        <TextInput id="sp-nace" className="max-w-form" label="NACE code of your main activity (optional)" hint="For example 25.50 (forging, pressing, stamping and roll-forming of metal). No rule reads it."
+        <TextInput id="sp-nace" label="NACE code of your main activity (optional)" hint="For example 25.50 (forging, pressing, stamping and roll-forming of metal). No rule reads it."
           maxLength={12} value={s.nace} onChange={(e) => setS('nace', e.target.value)} error={tried ? (naceProblem(s.nace) ?? undefined) : undefined} />
         <Radios legend="Does a foreign investor own or control part of your company, directly or indirectly?" name="foreign_capital" value={s.foreignOwner}
           hint={es ? 'A rule of the Spanish Ministry of Defence route reads this answer; your results show it with its source.' : 'No rule of this check reads it for a company outside Spain; it is kept for your own summary.'}
@@ -131,7 +135,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
           // no foreign shareholder at all also answers the wizard's "controlled from outside the EU?" with "no", when that was empty
           onChange={(v) => update((p) => ({ ...p, control: v === 'no' && p.control === '' ? 'no' : p.control, supplier: { ...p.supplier, foreignOwner: v } }))} />
         {s.foreignOwner === 'yes' && (
-          <Select className="max-w-form" label="Country of that investor (optional)" hint="Kept for your own summary. No rule reads it." placeholder="Choose a country"
+          <Select label="Country of that investor (optional)" hint="Kept for your own summary. No rule reads it." placeholder="Choose a country"
             options={COUNTRY_OPTIONS} value={s.foreignCountry} onChange={(e) => setS('foreignCountry', e.target.value)} />
         )}
       </Part>
@@ -143,7 +147,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
           options={[{ value: 'products', label: 'We make products: equipment, parts or materials' }, { value: 'software_services', label: 'We provide services' }]}
           onChange={(v) => update((p) => ({ ...p, offering: v }))} />
         <CpvPicker codes={s.cpv} services={services} onChange={(codes) => setS('cpv', codes)} error={tried ? (cpvProblem(s.cpv) ?? undefined) : undefined} />
-        <Fieldset id="q-processes" legend={services ? 'Services you provide (optional)' : 'Processes you run (optional)'} hint="Kept for your own summary. No rule reads them.">
+        <Fieldset columns id="q-processes" legend={services ? 'Services you provide (optional)' : 'Processes you run (optional)'} hint="Kept for your own summary. No rule reads them.">
           {(services ? SERVICE_PROCESSES : PROCESSES).map((x) => (
             <Choice key={x.value} label={x.label} checked={s.processes.includes(x.value)}
               onChange={(e) => setS('processes', e.target.checked ? [...s.processes, x.value] : s.processes.filter((v) => v !== x.value))} />
@@ -152,10 +156,10 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
       </Part>
 
       <Part title="Certificates and registrations" id="sp-certs">
-        <Fieldset id="q-certificates" legend="Certificates you hold" hint="Tick what you hold now. These are the same answers as step 4 of the readiness check; an unticked one counts as not held.">
+        <Fieldset columns id="q-certificates" legend="Certificates you hold" hint="Tick what you hold now. These are the same answers as step 4 of the readiness check; an unticked one counts as not held.">
           {CERTIFICATES.filter(shown).map(holding)}
         </Fieldset>
-        <Fieldset id="q-registrations" legend="Registrations you hold" hint="An unticked one counts as not held.">
+        <Fieldset columns id="q-registrations" legend="Registrations you hold" hint="An unticked one counts as not held.">
           {REGISTRATIONS.filter(shown).map(holding)}
         </Fieldset>
       </Part>
@@ -185,7 +189,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
           onChange={(v) => update((p) => ({ ...p, exportIntent: v }))} />
         {shownQ(DUAL_USE_QUESTION)
           ? question(DUAL_USE_QUESTION, 'The EU rule on dual-use exports reads this answer when you export, or may export, outside the EU. If you are not sure, your results say that a classification settles it and that a specialist is needed; this check does not classify items.')
-          : <p className="m-0 max-w-prose text-small text-ink-muted" data-dual-use-hidden>
+          : <p className="joined-wide joined-cell m-0 text-small text-ink-muted" data-dual-use-hidden>
               The question on the EU dual-use list (Annex I of Regulation (EU) 2021/821) is asked when you export, or may export, outside the EU, unless you said in step 3 of the readiness check that your main product is military or in neither regime.
             </p>}
         {de && shownQ(DE_QUESTIONS.find((q) => q.field === 'de_ausfuhrliste')!)
@@ -199,18 +203,18 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
 
       {de && (
         <Part title="Questions of the German rules on classified contracts (optional)" id="sp-germany">
-          <p className="m-0 max-w-prose text-small text-ink-muted">
+          <p className="joined-wide joined-cell m-0 text-small text-ink-muted">
             The German rules on the Geheimschutzbetreuung, the security officer and VS-NfD material read these answers; they apply to companies established in Germany. Leave a question empty, or answer “I am not sure”, and the rule stays open with its question on your results. The personnel security checks (Ü1 to Ü3) need no answer here: your results show that rule, with its source, once you say you need access to classified information.
           </p>
           {profile.classified === 'yes' || profile.classified === 'unsure'
             ? DE_QUESTIONS.filter((q) => q.field !== 'de_ausfuhrliste' && shownQ(q)).map((q) => question(q))
-            : <p className="m-0 max-w-prose text-small text-ink-muted" data-germany-waiting>These questions appear once you answer “Yes” or “I am not sure” to access to classified information above.</p>}
+            : <p className="joined-wide joined-cell m-0 text-small text-ink-muted" data-germany-waiting>These questions appear once you answer “Yes” or “I am not sure” to access to classified information above.</p>}
         </Part>
       )}
 
       {es && (
         <Part title="Questions of the Spanish defence supplier route (optional)" id="sp-spain">
-          <p className="m-0 max-w-prose text-small text-ink-muted">
+          <p className="joined-wide joined-cell m-0 text-small text-ink-muted">
             The rules of the Ministry of Defence route read these answers. Leave a question empty, or answer “I am not sure”, and the rule stays open with its question on your results.
           </p>
           {ES_QUESTIONS.filter(shownQ).map((q) => question(q))}
@@ -225,7 +229,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
           onChange={(v) => setS('euFunding', v)} />
         {/* WP-107 (p04): the funding cards of the results list these as missing; say which they are and how to reach them, and ask them on "not sure" too */}
         {(s.euFunding === '' || s.euFunding === 'no') && (
-          <p className="m-0 max-w-prose text-small text-ink-muted" data-eu-questions-hidden>
+          <p className="joined-wide joined-cell m-0 text-small text-ink-muted" data-eu-questions-hidden>
             The EU programmes read these answers too: the legal form, where the executive management is, control from outside the EU, the share of
             components from outside the EU, the origin of components, a Ukrainian partner, your role in SAFE, and whether you hold a PIC. Until they are
             answered, the EU funding cards of your results list them as missing. Answer yes or “I am not sure” above to see them here.
@@ -233,7 +237,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
         )}
         {(s.euFunding === 'yes' || s.euFunding === 'unsure') && (
           <>
-            <p className="m-0 max-w-prose text-small text-ink-muted" data-eu-questions>
+            <p className="joined-wide joined-cell m-0 text-small text-ink-muted" data-eu-questions>
               The questions the EU programmes read, the same answers as the readiness check&rsquo;s. Leave one empty if you do not know; its rule then stays open with its question.
             </p>
             <Radios legend="What is the legal form of your organisation?" name="legal_form" value={profile.legalForm} options={[...LEGAL_FORM_OPTIONS]}
@@ -241,7 +245,7 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
             <Radios legend="Where are your company's executive management structures?" name="management" value={profile.management} options={[...MANAGEMENT_OPTIONS]}
               hint="The place from which the company is actually run." onChange={(v) => update((p) => ({ ...p, management: v }))} />
             {profile.management === 'other' && (
-              <Select className="max-w-form" label="Country of the executive management" placeholder="Choose a country" options={COUNTRY_OPTIONS}
+              <Select label="Country of the executive management" placeholder="Choose a country" options={COUNTRY_OPTIONS}
                 value={profile.managementCountry} onChange={(e) => update((p) => ({ ...p, managementCountry: e.target.value }))} />
             )}
             <ControlQuestion profile={profile} update={update} hint="Think of the ultimate owners, not only the first shareholder." />
@@ -264,9 +268,10 @@ export function SupplierForm({ offer = null }: { offer?: 'services' | 'products'
           </>
         )}
       </Part>
+      </div>
 
       <div className="flex flex-col gap-3">
-        <p className="m-0 max-w-prose text-small text-ink-muted">
+        <p className="joined-wide joined-cell m-0 text-small text-ink-muted">
           Saved in this browser as you go. The processes, region, NACE code and investor country never leave it; what the results page sends is listed
           under “What is kept and what is sent” at the top of this page. The server stores and logs neither request.
         </p>
@@ -353,9 +358,9 @@ export function CpvPicker({ codes, onChange, error, services = false, required =
       {codes.length === 0
         ? <p className="m-0 text-small text-ink-muted">None chosen yet.</p>
         : (
-          <ul className="m-0 flex list-none flex-col p-0" aria-label="Your CPV codes">
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Your CPV codes">
             {codes.map((code) => (
-              <li key={code} className="flex min-h-11 items-center justify-between gap-2 border-b border-line">
+              <li key={code} className="flex min-h-11 max-w-full items-center gap-1 rounded-md bg-open-bg pl-3 text-ink">
                 <span className="min-w-0 text-small"><span className="font-mono">{code}</span> {title(code)}</span>
                 <button type="button" onClick={() => onChange(codes.filter((x) => x !== code))} aria-label={`Remove ${code}`}
                   className="inline-flex size-11 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-ink"><X size={18} aria-hidden="true" /></button>

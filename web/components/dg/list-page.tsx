@@ -9,12 +9,14 @@ import { FilterNotices } from './filter-notices';
 import { SortSelect } from '../funding/filter-panel';
 import { LiveListScope, ResultsRegion } from './live-list';
 
-/** The filter column: from lg it stays on screen while the results scroll (and scrolls itself when it is taller than the window). */
-export const FILTER_COLUMN = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:-m-1 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:p-1 lg:[scrollbar-width:thin]';
+/** WP-180: the filters in one joined block over the list, the results under it at the full width. */
+export const FILTER_BLOCK = 'flex min-w-0 flex-col gap-3';
+/** Save the search and take the result away: one row over the results. */
+export const TOOL_ROW = 'flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 [&>[data-extra]:empty]:hidden [&>[data-extra]:has(form)]:basis-full';
 
 /**
  * A keyboard's way past the filters to the results (WP-58; 59 Tab presses to the first call on /funding before): the first stop of
- * the filter column here, before the chips on the call lists. Hidden until it has focus; the results stay after the filters in the
+ * the filters here, before the chips on the call lists. Hidden until it has focus; the results stay after the filters in the
  * DOM, so the reading order and the layout do not change.
  */
 export function SkipToResults() {
@@ -27,7 +29,7 @@ export function SkipToResults() {
 
 /**
  * Shared shell of the tenders and buyers directories, the same layout as /funding: breadcrumbs, header,
- * filter column, results column (count, sort, items, pagination). `children` are the <li> items.
+ * filter block, results (count, sort, items, pagination). `children` are the <li> items.
  */
 export function ListPage({
   crumbs, title, intro, head, meta, scope, listNote, filterBar, filterExtra, exportHref, exportStatus, noun, nounOne, page, pageSize, total, sort, clearHref, emptyTitle, emptyText, hrefFor, footnote, notices = [], totalText, reachable, limitNote, calendarHref = '/calendar?kind=tenders', feedHref, subscribe, children,
@@ -74,11 +76,10 @@ export function ListPage({
       <PageHeader crumbs={crumbs} title={title} lead={intro} meta={meta}>{head}</PageHeader>
 
       <LiveListScope>
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-        <div className={FILTER_COLUMN}>
+      <div className="flex flex-col gap-6">
+        <div className={FILTER_BLOCK}>
           <SkipToResults />
-          {filterBar}{filterExtra}
-          {exportHref && total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} feedHref={feedHref} className="hidden lg:flex" total={total} status={exportStatus} atLeast={totalText !== undefined} />}
+          {filterBar}
         </div>
         <ResultsRegion id="results" tabIndex={-1} aria-labelledby="results-heading" className="flex min-w-0 flex-col gap-4 outline-none">
           {scope}
@@ -89,9 +90,13 @@ export function ListPage({
             <SortSelect value={sort.value} options={sort.options} />
           </div>
           <FilterNotices notices={notices} />
-          {/* Below lg the filters are folded away and the column is one. WP-106 (p09): the tools come before the results, not after
-              38,000 px of them on a phone. */}
-          {exportHref && total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} feedHref={feedHref} className="lg:hidden" compact total={total} status={exportStatus} atLeast={totalText !== undefined} />}
+          {/* WP-106 (p09): the tools before the results, not after 38,000 px of them on a phone */}
+          {(filterExtra || (exportHref && total > 0)) && (
+            <div className={TOOL_ROW}>
+              {filterExtra && <div data-extra>{filterExtra}</div>}
+              {exportHref && total > 0 && <ResultTools csvHref={exportHref} calendarHref={calendarHref} feedHref={feedHref} compact total={total} status={exportStatus} atLeast={totalText !== undefined} />}
+            </div>
+          )}
           {subscribe}
           {total > 0 && listNote}
           {total === 0 ? (

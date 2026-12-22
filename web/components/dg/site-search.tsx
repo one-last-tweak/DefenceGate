@@ -3,15 +3,16 @@ import { cn } from '@/lib/utils';
 import { Button } from './button';
 import { Icon } from './icon';
 import { CONTROL, boxCls } from './field';
+import { TextInput } from './form';
+import { Joined, JoinedAction } from './joined';
 
 /** WP-121: short enough for the field at 320 px ("For example Rheinmetall, radar or drone" was cut to "...radar or dro"). */
 const PLACEHOLDER = 'Rheinmetall, radar, drone';
 
 /**
  * The site search (WP-86): a GET to /search, which asks tenders, funding, buyers and companies at once. `compact` is the
- * header's field (the label read out, not shown; a 44 px search button). Otherwise it is the page search (home, /search), WP-149:
- * the label 8 px above a 56 px field that takes the whole width of its column, the Search button beside it at the same height
- * (under it, full width, on a phone). Works without script.
+ * header's field (the label read out, not shown; a 44 px search button). Otherwise it is the page search (home, /search), WP-180: one
+ * joined block, the label inside the field, the Search button at its end. Works without script.
  */
 export function SiteSearchForm({ id, compact = false, defaultValue, className }: {
   id: string; compact?: boolean; defaultValue?: string; className?: string;
@@ -19,7 +20,7 @@ export function SiteSearchForm({ id, compact = false, defaultValue, className }:
   const label = 'Search tenders, funding, buyers and companies';
   const input = (
     <input id={id} type="search" name="q" required minLength={2} maxLength={100} defaultValue={defaultValue} autoComplete="off"
-      placeholder={compact ? 'Search' : PLACEHOLDER} className={CONTROL} />
+      placeholder="Search" className={CONTROL} />
   );
   if (compact) {
     return (
@@ -36,15 +37,12 @@ export function SiteSearchForm({ id, compact = false, defaultValue, className }:
     );
   }
   return (
-    <form method="get" action="/search" role="search" aria-label="Site search" className={cn('flex w-full min-w-0 flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-small font-semibold text-ink">{label}</label>
-      <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
-        <div className={cn(boxCls(undefined, false, true), 'h-14 min-w-0 flex-1 basis-full px-5 sm:basis-auto')}>
-          <Icon icon={Search} className="shrink-0 text-ink-muted" />
-          {input}
-        </div>
-        <Button type="submit" iconRight={ArrowRight} className="min-h-14 w-full shrink-0 px-7 text-body sm:w-auto">Search</Button>
-      </div>
+    <form method="get" action="/search" role="search" aria-label="Site search" className={cn('w-full min-w-0', className)}>
+      <Joined>
+        <TextInput id={id} type="search" name="q" label={label} required minLength={2} maxLength={100} defaultValue={defaultValue} autoComplete="off"
+          placeholder={PLACEHOLDER} className="[--cell:260px] [--grow:9]" />
+        <JoinedAction><Button type="submit" iconRight={ArrowRight}>Search</Button></JoinedAction>
+      </Joined>
     </form>
   );
 }

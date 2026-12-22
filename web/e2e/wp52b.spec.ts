@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openAbout, visit } from './helpers';
+import { openMenu, openAbout, visit } from './helpers';
 
 /**
  * WP-52b, the web side of the tender data fixes (docs/verification/product/wp52b-selfcheck.md). Against the demo data of a local
@@ -21,8 +21,7 @@ test('T8: Planned is a status of its own, and Closed no longer lists a planned n
   await expect(card.getByText('Planned', { exact: true }).first()).toBeVisible();
   await expect(card).not.toContainText(/\bClosed\b/);
   // The status filter offers it.
-  const filters = page.getByRole('button', { name: /^(Show|Hide) filters/ });
-  if (isMobile(page) && (await filters.getAttribute('aria-expanded')) !== 'true') await filters.click();
+  await openMenu(page, 'Status and scope');
   await expect(page.getByRole('radio', { name: 'Planned' })).toBeChecked();
   // ... and the other lists do not hold it.
   for (const status of ['closed', 'open']) {

@@ -1,3 +1,4 @@
+import { Joined, JoinedAction } from '../dg/joined';
 import { Button } from '../dg/button';
 import { Select } from '../dg/form';
 import type { ClientProfile } from '@/lib/workspace';
@@ -10,11 +11,13 @@ import { chooseClient } from '@/app/(app)/app/team/actions';
 export function ClientSwitcher({ clients, active, back }: { clients: ClientProfile[]; active: ClientProfile | null; back: string }) {
   if (clients.length === 0) return null;
   return (
-    <form action={chooseClient} className="flex flex-wrap items-end gap-3 rounded-lg border border-transparent bg-surface p-4" data-client-switcher>
+    <form action={chooseClient} data-client-switcher>
       <input type="hidden" name="back" value={back} />
-      <Select name="clientId" label="Working on" defaultValue={active?.id ?? ''} className="min-w-56"
+      <Joined>
+      <Select name="clientId" label="Working on" defaultValue={active?.id ?? ''}
         options={[{ value: '', label: 'All clients' }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} />
-      <Button type="submit" variant="secondary">Show</Button>
+      <JoinedAction><Button type="submit" variant="secondary">Show</Button></JoinedAction>
+      </Joined>
     </form>
   );
 }

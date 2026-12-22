@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openAbout, visit } from './helpers';
+import { openMenu, openAbout, visit } from './helpers';
 
 /** Below the `lg` breakpoint the filters sit behind a "Filters" button; open it so the text is on screen. */
 async function openFilters(page: import('@playwright/test').Page) {
@@ -75,7 +75,7 @@ test('the default tender list leads with military goods and works, and the plain
   const supply = first.findIndex((t) => /Laboratory|Cleaning services/.test(t));
   expect(supply).toBeGreaterThan(0);
   expect(first.slice(supply).every((t) => /Laboratory|Cleaning services/.test(t)), first.join(' | ')).toBe(true);
-  await openFilters(page);
+  await openMenu(page, 'Status and scope');
   await expect(page.getByLabel(/^All defence/)).toBeChecked();
   const plain = await order('/tenders?sort=deadline-asc');
   expect(plain.findIndex((t) => /Cleaning services/.test(t))).toBeLessThan(first.findIndex((t) => /Cleaning services/.test(t)));

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pace, visit } from './helpers';
+import { openMenu, pace, visit } from './helpers';
 
 /**
  * WP-36: the "rules that apply" block of a call, the Ukraine filter, the regulatory tracker and the sovereignty page.
@@ -7,15 +7,9 @@ import { pace, visit } from './helpers';
  * and checks the content only where there is some.
  */
 
-/** Below the `lg` breakpoint the filters sit behind a "Filters" button; open it so the controls are on screen. */
-async function openFilters(page: Page) {
-  const button = page.getByRole('button', { name: /^(Show|Hide) filters/ });
-  if (await button.isVisible() && (await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-}
-
 test('the Ukraine filter keeps its value, counts, and every result carries the badge', async ({ page }) => {
   await visit(page, '/funding?status=all&ukraine=true', { title: /funding/i, h1: /funding/i });
-  await openFilters(page);
+  await openMenu(page, 'Who may apply');
   const box = page.getByRole('checkbox', { name: /Only calls open to Ukraine/ });
   await expect(box).toBeChecked();
   await expect(box).toHaveAccessibleName(/\(\d+\)/);

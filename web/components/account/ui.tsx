@@ -1,3 +1,4 @@
+import { JoinedHead } from '../dg/joined';
 import Link from 'next/link';
 import { CircleAlert, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -8,7 +9,6 @@ import { PROGRAMMES } from '@/lib/taxonomy';
 import type { Call, ShortlistKind, Tender } from '@/lib/types';
 import { Icon } from '../dg/icon';
 import { Button } from '../dg/button';
-import { Card } from '../dg/card';
 import { PageHeader } from '../dg/page-header';
 
 /** Page title of a signed-in page. No breadcrumbs: the sidebar is the navigation. */
@@ -20,7 +20,12 @@ export function AppHeader({ title, lead }: { title: string; lead?: string }) {
 export function Block({ id, title, aside, children, className }: {
   id: string; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
-  return <Card title={title} id={id} action={aside} className={className}>{children}</Card>;
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} className={cn('joined-stack scroll-mt-4', className)}>
+      <JoinedHead title={title} id={`${id}-heading`} note={aside} />
+      <div className="stack-body">{children}</div>
+    </section>
+  );
 }
 
 /** What to do next, with links. Never a bare empty box. */
