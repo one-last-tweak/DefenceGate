@@ -66,7 +66,7 @@ const ROW = 'flex min-w-0 flex-col gap-1 rounded-lg border border-transparent bg
 const FACTS = 'flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-muted';
 
 function Company({ c, href }: { c: GrowingRow['company']; href: string }) {
-  return <Link href={href} className="inline-flex min-h-8 items-center break-words text-h3 font-semibold">{displayName(c.name, 'title')}</Link>;
+  return <Link href={href} className="inline-flex min-h-8 items-center break-words text-h3 font-semibold text-ink">{displayName(c.name, 'title')}</Link>;
 }
 
 function GrowingItem({ r }: { r: GrowingRow }) {

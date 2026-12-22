@@ -7,6 +7,7 @@ import { PROGRAMMES, REGIMES, isNonEnglish } from '@/lib/taxonomy';
 import { WHO_BADGE } from '@/lib/filters';
 import { UA_NO_FUNDING } from '@/lib/eligibility-check';
 import { displayName } from '@/lib/display-name';
+import { tenderName } from '@/lib/headings';
 import { cpvOwnName } from '@/lib/cpv';
 import { matchedCpv } from '@/lib/tender-basis';
 import type { Buyer, Call, Tender } from '@/lib/types';
@@ -190,6 +191,7 @@ export function TenderCard({ tender, headingLevel = 'h2', cpvFilter, valueNote, 
   const d = getTenderDeadline(tender);
   const local = d.state === 'closed' ? null : localDeadline(d.iso, tender.country, d.dateOnly);
   const matched = matchedCpv(tender, cpvFilter);
+  const title = tenderName(tender.title, tender.country);
   // WP-106: the API's title from the full vocabulary first (34330000 had none), then the selection's
   const mainName = tender.cpv ? (tender.cpvTitles?.[tender.cpv] ?? cpvOwnName(tender.cpv)) : null;
   const award = tender.awardValue && !isPlaceholderAmount(tender.awardValue.amount) ? tender.awardValue : null;
@@ -220,7 +222,7 @@ export function TenderCard({ tender, headingLevel = 'h2', cpvFilter, valueNote, 
             </p>
           )}
           <H lang={nonEnglish ? (tender.titleLanguage ?? undefined) : undefined} className={CARD_TITLE}>
-            <CardLink href={`/tenders/${tender.slug}`} className={TITLE_LINK} title={displayName(tender.title)}>{displayName(tender.title)}</CardLink>
+            <CardLink href={`/tenders/${tender.slug}`} className={TITLE_LINK} title={title}>{title}</CardLink>
           </H>
           <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-small">
             {tender.buyerSlug ? (
@@ -230,7 +232,7 @@ export function TenderCard({ tender, headingLevel = 'h2', cpvFilter, valueNote, 
             )}
             {nonEnglish && <LangLabel kind="language" code={tender.titleLanguage} />}
           </p>
-          <OriginalTitle title={tender.originalTitle} lang={tender.originalLanguage} />
+          <OriginalTitle title={tender.originalTitle && tenderName(tender.originalTitle, tender.country)} lang={tender.originalLanguage} />
           {/* WP-106 (p03, p06): what is bought, in the notice's own words, where the title is an internal number or a place */}
           {subject && <p className="m-0 line-clamp-2 text-small" data-subject><span className="text-ink-muted">Subject: </span>{subject}</p>}
           {/* WP-106 (p06): an award says whom it names in the list too */}
@@ -272,7 +274,7 @@ export function TenderCard({ tender, headingLevel = 'h2', cpvFilter, valueNote, 
         </dl>
         <div className={cn('flex min-w-0 flex-col gap-2', CARD_PROVENANCE)}>
           <AnomalyNote tender={tender} />
-          <SourceBadge source={tender.source} variant="inline" retrievedLabel={tenderChangedLabel(tender.source)} subject={displayName(tender.title)} subjectLang={nonEnglish ? (tender.titleLanguage ?? undefined) : undefined} />
+          <SourceBadge source={tender.source} variant="inline" retrievedLabel={tenderChangedLabel(tender.source)} subject={title} subjectLang={nonEnglish ? (tender.titleLanguage ?? undefined) : undefined} />
         </div>
       </div>
     </article>

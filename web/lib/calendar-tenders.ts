@@ -3,6 +3,7 @@
  * every open notice that states a deadline) becomes one. Pure and import-light (no data layer): lib/wp52b.check.ts runs it.
  */
 import { getTenderDeadline } from './deadline';
+import { tenderName } from './headings';
 import { anomalyNotes, isLongRunning, tenderStatusView } from './tender-status';
 import type { CalendarItem } from './types';
 
@@ -52,7 +53,7 @@ export function entryFromItem(item: CalendarItem, ref: Date): { entry: CalendarE
   return {
     long: false,
     entry: {
-      key: `tender-${item.id}`, kind: 'tender', event: 'deadline', id: item.id, title: item.title, href: `/tenders/${item.slug}`,
+      key: `tender-${item.id}`, kind: 'tender', event: 'deadline', id: item.id, title: tenderName(item.title, item.country), href: `/tenders/${item.slug}`,
       deadline: d.iso, dateOnly: d.dateOnly === true, when: d.utc,
       who: item.buyerName, country: item.country, sourceName: item.sourceName, note: anomalyNotes(item)[0] ?? null,
     },

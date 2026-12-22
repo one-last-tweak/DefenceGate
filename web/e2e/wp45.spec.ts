@@ -228,33 +228,15 @@ test('the frame of every page spans the header pill, and no card is narrower tha
   }
 });
 
-// WP-62: justified only where it reads well (owner, 21 Oct 2026): a body paragraph in a column of 560 px or more, hyphenated; a phone, a narrow
-// column and 14 px notes are left-aligned. The column is the paragraph's container (globals.css), so the check reads the paragraph's own box:
-// a justified paragraph is at least 500 px wide (since WP-83 it fills its column of 560 px or more), a narrower one is never justified.
-test('running paragraphs are justified and hyphenated only in a wide column, left-aligned on a phone and in narrow columns; headings, lists and table cells never are', async ({ page }) => {
+// WP-181 (owner, 22 Dec 2026; was WP-62's justified columns): running text is left-aligned everywhere, at every width.
+test('no text is justified', async ({ page }) => {
   for (const path of ['/privacy', '/methodology', '/about', '/regulation']) {
     await visit(page, path, { title: /.+/, h1: /.+/ });
     const s = await page.evaluate(() => {
-      const long = [...document.querySelectorAll('main p')].filter((p) => (p.textContent ?? '').length > 200 && p.getClientRects().length > 0 && !p.closest('details'));
-      const al = (e: Element) => getComputedStyle(e).textAlign;
-      const just = long.filter((p) => al(p) === 'justify');
-      return {
-        n: long.length,
-        justified: just.length,
-        unhyphenated: just.filter((p) => getComputedStyle(p).hyphens !== 'auto').length,
-        narrowJustified: just.filter((p) => p.getBoundingClientRect().width < 500).map((p) => Math.round(p.getBoundingClientRect().width)),
-        smallJustified: just.filter((p) => parseFloat(getComputedStyle(p).fontSize) < 16).length,
-        heads: [...document.querySelectorAll('main h1, main h2, main h3')].filter((h) => al(h) === 'justify').length,
-        lists: [...document.querySelectorAll('main li, main td, main th, main dd')].filter((h) => al(h) === 'justify').length,
-      };
+      const all = [...document.querySelectorAll('main p, main h1, main h2, main h3, main li, main td, main th, main dd')];
+      return { long: all.filter((e) => (e.textContent ?? '').length > 200).length, justified: all.filter((e) => getComputedStyle(e).textAlign === 'justify').length };
     });
-    expect(s.n, `${path}: long paragraphs`).toBeGreaterThan(0);
-    expect(s.heads, `${path}: justified headings`).toBe(0);
-    expect(s.lists, `${path}: justified list items or table cells`).toBe(0);
-    expect(s.narrowJustified, `${path}: justified paragraphs narrower than 500 px`).toEqual([]);
-    expect(s.smallJustified, `${path}: justified 14 px notes`).toBe(0);
-    expect(s.unhyphenated, `${path}: justified without hyphenation`).toBe(0);
-    if (isMobile(page)) expect(s.justified, `${path}: justified on a phone`).toBe(0);
-    else expect(s.justified, `${path}: justified long paragraphs`).toBeGreaterThan(0);
+    expect(s.long, `${path}: long texts`).toBeGreaterThan(0);
+    expect(s.justified, `${path}: justified texts`).toBe(0);
   }
 });

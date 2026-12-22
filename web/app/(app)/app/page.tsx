@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { tenderName } from '@/lib/headings';
 import { PLANS_FROM } from '@/lib/plans';
 import Link from 'next/link';
 import { dataOrNull, getCurrentUser, getDashboard } from '@/lib/account';
@@ -82,7 +83,7 @@ function Changes({ d }: { d: Dashboard }) {
             const href = itemHref(c.kind, c.item.id, c.item.slug);
             return (
               <li key={`${c.kind}/${c.item.id}/${c.observedAt}`} className={`flex flex-col gap-2 rounded-md bg-surface-inset p-4 ${ROW_HOVER}`}>
-                <ItemTitle href={href}>{c.item.title}</ItemTitle>
+                <ItemTitle href={href}>{c.kind === 'tender' ? tenderName(c.item.title) : c.item.title}</ItemTitle>
                 <span className="font-mono text-mono text-ink-muted">Detected <time dateTime={c.observedAt}>{formatDateUtc(c.observedAt)}</time></span>
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
                   {c.changes.map((ch, i) => <li key={`${ch.field}-${i}`} className="min-w-0 text-body">{describeChange(ch)}</li>)}

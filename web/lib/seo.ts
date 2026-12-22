@@ -3,7 +3,8 @@ import type { Call, Tender } from './types';
 import { safeHttpUrl } from './safe-url';
 import { DESCRIPTION_MAX, TITLE_MAX, titleWithRef, trimAtPhrase } from './seo-trim';
 import { displayName } from './display-name';
-import { BUYER_COUNTRIES, COUNTRIES, countryName, cpvLabel } from './taxonomy';
+import { tenderSubject } from './headings';
+import { countryName, cpvLabel } from './taxonomy';
 
 export const SITE = {
   name: 'DefenceGate Hub',
@@ -87,27 +88,6 @@ export function listViewTitle(full: string, short: string, v: { page?: number; c
   const where = countries.length === 0 ? ''
     : countries.length <= 2 ? ` in ${countries.map(countryName).join(' and ')}` : ` in ${countries.length} countries`;
   return `${short}${where}${others > 0 ? ' (filtered)' : ''}${page > 1 ? `, page ${page}` : ''}${q ? `: “${q}”` : ''}`;
-}
-
-/** The countries a TED title can open with: in English, and in the languages of the notices (eForms writes the prefix in the notice's language). */
-const PLACES = new Set([...Object.values(COUNTRIES), ...Object.values(BUYER_COUNTRIES), 'Czech Republic',
-  'Polska', 'Deutschland', 'España', 'România', 'Česko', 'Česká republika', 'Slovensko', 'Magyarország', 'Sverige', 'Suomi', 'Nederland',
-  'België', 'Belgique', 'Lietuva', 'Latvija', 'Eesti', 'Italia', 'Danmark', 'Norge', 'Ελλάδα', 'България', 'Hrvatska', 'Slovenija',
-  'Österreich', 'Éire', 'Κύπρος', 'Suisse', 'Schweiz', 'Svizzera', 'Ísland'].map((n) => n.toLowerCase()));
-
-/**
- * WP-130: what a tender title says is bought, without the place TED puts first: "France-Toulon: Microwave tubes and equipment" (the
- * older English titles) and "Italy – Individual and support equipment – <the buyer's title>" (eForms, also in the notice's language:
- * "Polska – Pojazdy wojskowe …"). A title without such a prefix is returned as it is; one that is only the place gives ''.
- */
-export function tenderSubject(title: string, country?: string | null): string {
-  const s = title.trim();
-  const place = (w: string) => PLACES.has(w.trim().toLowerCase()) || (!!country && w.trim().toLowerCase() === countryName(country).toLowerCase());
-  const colon = s.indexOf(':');
-  if (colon > 0 && place(s.slice(0, colon).split('-')[0])) return s.slice(colon + 1).trim();
-  if (!s.includes(':') && /^[^\s-]+(?:\s[^\s-]+)?-\S+$/.test(s) && place(s.split('-')[0])) return '';
-  const head = s.split(/\s[–—-]\s/)[0];
-  return head !== s && place(head) ? s.slice(head.length).replace(/^\s[–—-]\s/, '').trim() : s;
 }
 
 /**

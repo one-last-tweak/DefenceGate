@@ -5,7 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { TITLE_MAX, titleWithRef, trimAtPhrase } from './seo-trim';
-import { breadcrumbJsonLd, buildMetadata, crumbLinks, tenderSubject, tenderTitle } from './seo';
+import { breadcrumbJsonLd, buildMetadata, crumbLinks, tenderTitle } from './seo';
+import { noticeHeading, tenderName, tenderSubject } from './headings';
 import { displayName } from './display-name';
 import { yearsLabel, yearsPhrase } from './networks';
 
@@ -16,6 +17,16 @@ assert.equal(tenderSubject('United Kingdom-London: Fuel', 'GB'), 'Fuel');
 assert.equal(tenderSubject('Italy – Individual and support equipment – Materiali di equipaggiamento', 'IT'), 'Individual and support equipment – Materiali di equipaggiamento');
 assert.equal(tenderSubject('Polska – Pojazdy wojskowe i ich części – Dostawa zestawów obsługowych', 'PL'), 'Pojazdy wojskowe i ich części – Dostawa zestawów obsługowych');
 assert.equal(tenderSubject('France-Toulon', 'FR'), '', 'only the place: no subject');
+assert.equal(tenderSubject('Ukraine – Lieferung von Fahrzeugen', 'DE'), 'Ukraine – Lieferung von Fahrzeugen', 'another country is the subject');
+assert.equal(tenderSubject('Germany - IT services: consulting', 'DE'), 'IT services: consulting', 'the words before a colon stay');
+// the names TED writes, for every buyer country the archive holds (production, 22 Dec 2026)
+for (const pair of 'PL Poland,DE Germany,RO Romania,ES Spain,CZ Czechia,FR France,EE Estonia,FI Finland,NL Netherlands,LV Latvia,NO Norway,PT Portugal,LT Lithuania,SI Slovenia,SK Slovakia,BE Belgium,DK Denmark,BG Bulgaria,SE Sweden,IT Italy,GR Greece,CH Switzerland,IE Ireland,HU Hungary,HR Croatia,AT Austria,CY Cyprus,MK North Macedonia,MT Malta,LU Luxembourg'.split(','))
+  assert.equal(tenderSubject(`${pair.slice(3)} – Socks – x`, pair.slice(0, 2)), 'Socks – x', pair);
+// WP-181: the title as every page draws it; one that is only the place stays
+assert.equal(tenderName('Poland – Military helmets – ZAKUP HEŁMÓW', 'PL'), 'Military helmets – ZAKUP HEŁMÓW');
+assert.equal(tenderName('France-Toulon', 'FR'), 'France-Toulon');
+assert.equal(tenderName('Fourniture de munitions 9x9 mm', 'FR'), 'Fourniture de munitions 9x9 mm');
+assert.equal(noticeHeading({ title: 'Latvia – Socks – Dažādu zeķu iegāde', country: 'LV' }), 'Socks – Dažādu zeķu iegāde', 'the feeds too');
 for (const own of ['Warehouse racking: supply and installation', 'Prior information: vehicle spare parts framework for 2027', 'Framework agreement – lot A – fuel', 'Anti-tank training: rounds'])
   assert.equal(tenderSubject(own, 'DE'), own, `no place prefix: ${own}`);
 

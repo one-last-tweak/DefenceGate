@@ -3,7 +3,7 @@ import type { ContractPeriod } from '@/lib/types';
 import type { EndingItem } from '@/lib/contract-period';
 import { basisText, durationText, renewalText, spanText } from '@/lib/contract-period';
 import { CountryLabel } from '@/components/dg/data-display';
-import { displayName } from '@/lib/display-name';
+import { tenderName } from '@/lib/headings';
 import { cn } from '@/lib/utils';
 
 /**
@@ -34,7 +34,7 @@ export function EndingRow({ t, showBuyer = true }: { t: EndingItem; showBuyer?: 
   const won = t.awardedTo ?? [];
   return (
     <li className={ROW} data-ending-row>
-      <Link href={`/tenders/${t.slug}`} className="min-w-0 break-words text-h3 font-semibold text-ink no-underline">{displayName(t.title, 'title')}</Link>
+      <Link href={`/tenders/${t.slug}`} className="min-w-0 break-words text-h3 font-semibold text-ink no-underline">{tenderName(t.title, t.country)}</Link>
       <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-muted">
         {showBuyer && <span className="text-ink">{t.buyerSlug ? <Link href={`/buyers/${t.buyerSlug}`}>{t.buyerName}</Link> : t.buyerName}</span>}
         {t.country && <CountryLabel code={t.country} />}

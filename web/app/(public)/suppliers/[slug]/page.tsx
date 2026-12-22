@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { tenderName } from '@/lib/headings';
 import { SUSPECT_NOTE, SUSPECT_VALUE_MAX, VALUE_KIND_LABEL } from '@/lib/value-totals';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -237,7 +238,7 @@ export default async function SupplierPage({ params, searchParams }: Props) {
               {s.notices.map((n) => (
                 <tr key={n.id}>
                   <th scope="row" className="font-normal">
-                    <Link href={`/tenders/${n.slug}`} className="break-words">{n.title || n.noticeId}</Link>
+                    <Link href={`/tenders/${n.slug}`} className="break-words">{n.title ? tenderName(n.title) : n.noticeId}</Link>
                     <span className="block font-mono text-mono text-ink-muted">{fromPlacsp(s) ? `${sourceLabel(n.source)} ` : ''}{n.noticeId}</span>
                     {/* WP-106 (p07): on a phone the value column is off the first screen of the table: the value under the title too */}
                     {n.valueAmount !== null && (

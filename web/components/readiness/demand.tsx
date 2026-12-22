@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { tenderName } from '@/lib/headings';
 import { cpvDictionaryTitle } from '@/lib/cpv';
 import { displayName } from '@/lib/display-name';
 import { allWinnersLabel, buyerAmount, buyerHref, buyerLine, directiveShare, otherWinnersLine, ownFirst, winnersHref, type Demand, type DemandCountry, type DemandRef } from '@/lib/demand';
@@ -34,7 +35,7 @@ function Ref({ r }: { r: DemandRef }) {
   const url = r.sourceUrl ? safeHttpUrl(r.sourceUrl) : null;
   return (
     <li className="report-item flex flex-col gap-0.5 border-t border-line py-2 first:border-t-0" data-demand-notice={r.id}>
-      <Link href={`/tenders/${r.slug}`} className="font-semibold">{r.title || r.noticeId}</Link>
+      <Link href={`/tenders/${r.slug}`} className="font-semibold">{r.title ? tenderName(r.title) : r.noticeId}</Link>
       <span className="text-small text-ink-muted">
         {[r.buyerName ? displayName(r.buyerName, 'title') : null, r.publishedAt ? formatDateUtc(r.publishedAt) : null, r.noticeId, r.directive ? 'Directive 2009/81/EC' : null].filter(Boolean).join(' · ')}
         {/* WP-89: on paper the notice number stands for it (the source's address printed after every notice filled pages) */}

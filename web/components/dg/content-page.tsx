@@ -103,8 +103,8 @@ function PageToc({ items }: { items: TocItem[] }) {
  *  - reading (default): every titled card has its title in a left column (220 px) and its text at the right (`.reading`).
  *  - `wide` (data pages: tables, grids, figures): titled cards keep the title on top.
  * Both span the whole content box, exactly the width of the header pill (WP-45: the 988 px column left the page narrower than the header).
- * Running text (`p`, `blockquote`, `dd`, bulleted lists) never runs wider than the reading measure, paragraphs are justified from md
- * where the column is wide enough (`.justify-text`, see globals.css), and sections are 48 px apart (the book's --space-8).
+ * Running text (`p`, `blockquote`, `dd`, bulleted lists) never runs wider than the reading measure and is left-aligned
+ * (WP-181, owner 22 Dec 2026: justified lines left wide gaps between words), and sections are 48 px apart (the book's --space-8).
  *
  * `toc` (WP-45) puts a sticky list of the sections at the left from lg (`true` = read it from the children, or pass the items). The
  * sections then use the column beside it (what is left of the content box) and keep their titles on top. The list comes after the
@@ -117,7 +117,7 @@ export function ContentPage({ crumbs, title, lead, draft = false, wide = false, 
   const hasToc = items.length > 1;
   const body = children && (
     <div className={cn(
-      'justify-text flex min-w-0 flex-col gap-8 [&_blockquote]:max-w-prose [&_dd]:max-w-prose [&_p]:max-w-prose [&_.list-decimal]:max-w-prose [&_.list-disc]:max-w-prose',
+      'flex min-w-0 flex-col gap-8 [&_blockquote]:max-w-prose [&_dd]:max-w-prose [&_p]:max-w-prose [&_.list-decimal]:max-w-prose [&_.list-disc]:max-w-prose',
       hasToc && 'lg:col-start-2 lg:row-start-1')}>
       {children}
     </div>

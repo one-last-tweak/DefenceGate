@@ -12,7 +12,8 @@ import { STEPS_QUESTIONS, rangeWords } from '@/lib/question-counts';
 import { getCallDeadline, getTenderDeadline, now, soonestOpen, type DeadlineInfo } from '@/lib/deadline';
 import { displayName } from '@/lib/display-name';
 import { formatDateTimeUtc, formatDateUtc, formatMoney, formatNumber, isPlaceholderAmount, plural, repeatedCallBudgets } from '@/lib/format';
-import { tenderSubject, buildMetadata, faqJsonLd, organizationJsonLd } from '@/lib/seo';
+import { tenderName } from '@/lib/headings';
+import { buildMetadata, faqJsonLd, organizationJsonLd } from '@/lib/seo';
 import { faqItems, homeFaq } from '@/lib/site-copy';
 import { PROGRAMMES, countryName, isNonEnglish } from '@/lib/taxonomy';
 import type { Money } from '@/lib/types';
@@ -273,7 +274,7 @@ export default async function LandingPage() {
           empty={<EmptyState title="No tenders to show right now" action={<Button variant="secondary" href="/tenders">Browse all tenders</Button>} />}>
           {soonTenders.map(({ item: t, deadline }) => (
             // A-22: the subject, without the country TED puts first (the line under it names the country)
-            <Row key={t.id} href={`/tenders/${t.slug}`} title={tenderSubject(displayName(t.title), t.country) || displayName(t.title)} lang={isNonEnglish(t.titleLanguage) ? (t.titleLanguage ?? undefined) : undefined}
+            <Row key={t.id} href={`/tenders/${t.slug}`} title={tenderName(t.title, t.country)} lang={isNonEnglish(t.titleLanguage) ? (t.titleLanguage ?? undefined) : undefined}
               meta={[t.country ? countryName(t.country) : null, stated(t.estimatedValue)].filter(Boolean).join(' · ')} deadline={deadline} />
           ))}
         </ClosingList>

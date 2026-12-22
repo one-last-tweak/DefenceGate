@@ -8,6 +8,7 @@ import { RemovedOnRequest } from '@/components/dg/removed';
 import { getTenderDeadline, localDeadline } from '@/lib/deadline';
 import { VALUE_MISSING_MEANS, sourceDisplay, valueMissingNote, valueMissingNotes } from '@/lib/source-status';
 import { displayName } from '@/lib/display-name';
+import { tenderName } from '@/lib/headings';
 import { formatDateUtc, formatMoney, isPlaceholderAmount, noticeDateLabel } from '@/lib/format';
 import { correctionLines, setAsideNote, versionCountLine, winnersNotReadLine } from '@/lib/award-lines';
 import { safeHttpUrl } from '@/lib/safe-url';
@@ -141,7 +142,7 @@ export default async function TenderDetailPage({ params }: Props) {
   // The main code first, then the rest, each once.
   const cpvCodes = [...new Set([...(tender.cpv ? [tender.cpv] : []), ...tender.cpvCodes])];
   // Capitals are shown in sentence or title case; the stored title and buyer are untouched.
-  const title = displayName(tender.title);
+  const title = tenderName(tender.title, tender.country);
   const buyer = displayName(tender.buyerName, 'title');
   const sourceStatus = sourceStatusWord(tender);
   const lots = tender.lots ?? tender.lotCount;
@@ -220,7 +221,7 @@ export default async function TenderDetailPage({ params }: Props) {
         {nonEnglish && <LangLabel kind="language" code={tender.titleLanguage} />}
         {tender.originalTitle && (
           <p className="m-0 max-w-prose text-body text-ink-muted">
-            <span lang={tender.originalLanguage ?? undefined}>{displayName(tender.originalTitle)}</span>
+            <span lang={tender.originalLanguage ?? undefined}>{tenderName(tender.originalTitle, tender.country)}</span>
             {' · '}<LangLabel kind="title" code={tender.originalLanguage} />
           </p>
         )}

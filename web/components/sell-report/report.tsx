@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tenderName } from '@/lib/headings';
 import { CircleAlert, CircleCheck, CircleHelp } from 'lucide-react';
 import { L, valueLine, type BuyerCountry, type ItemStatus, type NoticeLink, type SellReport } from '@/lib/sell-report';
 import { CERTIFICATES, REGISTRATIONS } from '@/lib/profile';
@@ -218,7 +219,7 @@ function OpenNow({ r }: { r: SellReport }) {
           <tbody>
             {tenders.rows.map((t) => (
               <tr key={t.href} data-sr-tender>
-                <td><Link href={t.href} prefetch={false} className="break-words">{t.title}</Link><span className="block text-small text-ink-muted">{t.buyer}</span><Src url={t.sourceUrl}>source notice</Src></td>
+                <td><Link href={t.href} prefetch={false} className="break-words">{tenderName(t.title, t.country)}</Link><span className="block text-small text-ink-muted">{t.buyer}</span><Src url={t.sourceUrl}>source notice</Src></td>
                 <td className="whitespace-nowrap">{t.country ?? L.notStated}</td>
                 <td className="whitespace-nowrap">{t.deadlineKnown ? day(t.deadline) : L.notStated}</td>
                 <td className="text-small">{L.tenderFlag[t.flag]}</td>
@@ -260,7 +261,7 @@ function Ending({ r }: { r: SellReport }) {
           <tbody>
             {rows.map((e) => (
               <tr key={e.href} data-sr-ending>
-                <td><Link href={e.href} prefetch={false}>{e.title}</Link>{" · "}<Src url={e.sourceUrl}>source</Src></td>
+                <td><Link href={e.href} prefetch={false}>{tenderName(e.title, e.country)}</Link>{" · "}<Src url={e.sourceUrl}>source</Src></td>
                 <td>{e.buyer ?? L.notStated}{e.country ? ` (${e.country})` : ''}</td>
                 <td className="whitespace-nowrap">{formatDateUtc(e.end)}{e.endStated ? '' : ` (${L.computed})`}</td>
                 <td>{e.winner ?? L.notStated}</td>

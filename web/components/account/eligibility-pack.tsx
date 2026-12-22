@@ -89,7 +89,7 @@ export function EligibilityPack({ answer, base }: { answer: PackAnswer; base: st
             return (
               <li key={call.id} className="pack-item flex flex-col gap-3 rounded-lg border border-transparent bg-surface p-5 print:border-line print:p-3" data-pack-call={call.id}>
                 <div className="flex flex-col gap-1">
-                  <Link href={`/funding/${call.slug}`} className="text-h3 font-semibold [overflow-wrap:anywhere]">{call.title}</Link>
+                  <Link href={`/funding/${call.slug}`} className="text-h3 font-semibold text-ink [overflow-wrap:anywhere]">{call.title}</Link>
                   <span className="hidden text-small [overflow-wrap:anywhere] print:inline">{base}/funding/{call.slug}</span>
                   <span className="text-small text-ink-muted">
                     {call.programmeName ?? call.programme}{call.topicId ? ` · ${call.topicId}` : ''}

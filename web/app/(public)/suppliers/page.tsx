@@ -262,7 +262,7 @@ export default async function SuppliersPage({ searchParams }: Props) {
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {result.items.map((s) => (
               <li key={s.id} className="flex flex-col gap-1 rounded-lg border border-transparent bg-surface p-4">
-                <Link href={`/suppliers/${s.slug}`} className="inline-flex min-h-8 items-center break-words text-h3 font-semibold">{displayName(s.name, 'title')}</Link>
+                <Link href={`/suppliers/${s.slug}`} className="inline-flex min-h-8 items-center break-words text-h3 font-semibold text-ink">{displayName(s.name, 'title')}</Link>
                 {/* WP-175 (D-23): found by a name it was published under, not its own: that name, so the row says why it is here */}
                 {s.matchedAs && <span className="text-small text-ink-muted" data-matched-as>Named in an award as &ldquo;{s.matchedAs}&rdquo;</span>}
                 <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-muted">

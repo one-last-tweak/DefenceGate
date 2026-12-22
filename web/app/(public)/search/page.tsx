@@ -4,6 +4,7 @@ import { buildMetadata } from '@/lib/seo';
 import { countPlus, formatDateTimeUtc, formatDateUtc, formatNumber, plural } from '@/lib/format';
 import { countryName } from '@/lib/taxonomy';
 import { displayName } from '@/lib/display-name';
+import { tenderName } from '@/lib/headings';
 import { searchStatusLine, searchTenderNoun } from '@/lib/tender-status';
 import { getSearch, searchQuery, seeAllHref, type SearchGroup, type SiteSearch } from '@/lib/search';
 import { PageHeader } from '@/components/dg/page-header';
@@ -32,7 +33,7 @@ const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).
 /** Each group's rows: the name or title, and one line of what the list card says first. */
 function rows(s: SiteSearch, key: Key): Row[] {
   switch (key) {
-    case 'tenders': return s.tenders.items.map((t) => ({ href: `/tenders/${t.slug}`, title: t.title,
+    case 'tenders': return s.tenders.items.map((t) => ({ href: `/tenders/${t.slug}`, title: tenderName(t.title, t.country),
       line: join(displayName(t.buyerName), where(t.country), searchStatusLine(t)) }));
     case 'funding': return s.funding.items.map((c) => ({ href: `/funding/${c.slug}`, title: c.title,
       // WP-174 (B-15): the time where the source states one, as the call's card says it

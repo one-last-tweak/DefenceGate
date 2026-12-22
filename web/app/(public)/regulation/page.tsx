@@ -41,7 +41,7 @@ export default async function RegulationPage() {
       status: e.status,
       node: (
         <>
-          <div className="justify-col flex min-w-0 flex-col gap-3 [&_blockquote]:max-w-prose [&_p]:max-w-prose">
+          <div className="flex min-w-0 flex-col gap-3 [&_blockquote]:max-w-prose [&_p]:max-w-prose">
             <div className="flex flex-wrap items-center gap-2">
               <Tag kind={e.status === 'in_force' || e.status === 'adopted' ? 'programme' : 'neutral'}>{STATUS_WORD[e.status]}</Tag>
               <Tag>{e.instrument}</Tag>
@@ -52,7 +52,7 @@ export default async function RegulationPage() {
               <a href={`#${e.code}`} aria-label={`Link to this entry: ${e.title}`} title="Link to this entry"
                 className="-mr-2 -mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-inset hover:text-ink"><Icon icon={Link2} size="inline" /></a>
             </h2>
-            <p className="justify-p m-0 text-body max-sm:leading-6">{e.whatChanged}</p>
+            <p className="m-0 text-body max-sm:leading-6">{e.whatChanged}</p>
             <Details summary="Quote, source, status and how to cite">
               <p className="m-0"><span className="font-semibold text-ink">{STATUS_WORD[e.status]}. </span>{STATUS_MEANING[e.status]}</p>
               <figure className="m-0 flex flex-col gap-2">

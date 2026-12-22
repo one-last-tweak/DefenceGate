@@ -1,4 +1,5 @@
 import { JoinedHead } from '../dg/joined';
+import { tenderName } from '@/lib/headings';
 import Link from 'next/link';
 import { CircleAlert, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -165,7 +166,7 @@ export function ItemRow({ kind, item, refId, badge }: {
   return (
     <li className={cn('flex flex-col gap-2 rounded-md bg-surface-inset p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4', ROW_HOVER)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <ItemTitle href={href}>{item.title}</ItemTitle>
+        <ItemTitle href={href}>{tender ? tenderName(item.title, (item as Tender).country) : item.title}</ItemTitle>
         {who && <span className="text-small text-ink-muted">{who}</span>}
         {badge && <span className="pt-1">{badge}</span>}
       </div>

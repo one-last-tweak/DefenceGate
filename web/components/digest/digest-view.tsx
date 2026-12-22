@@ -4,6 +4,7 @@ import { Rss } from 'lucide-react';
 import { DIGEST_COUNTRIES, SECTIONS, cancelledSince, countsSentence, splitByRegime, digestPath, noticesIn, repeatsLabel, restOfTendersHref, truncation, weekLabel, weekOf, type DigestFilters } from '@/lib/digest';
 import { now } from '@/lib/deadline';
 import { displayName } from '@/lib/display-name';
+import { tenderName } from '@/lib/headings';
 import { formatDateTimeUtc, formatDateUtc, formatMoney, formatNumber } from '@/lib/format';
 import { countryName } from '@/lib/taxonomy';
 import type { Digest, DigestCall, DigestTender, DigestWeek } from '@/lib/types';
@@ -43,7 +44,7 @@ function CallItem({ c }: { c: DigestCall }) {
         {c.cascade === true && <Tag>Cascade funding</Tag>}
         <FitBadge id={c.id} />
       </div>
-      <h3 className="m-0 break-words text-h3"><Link href={`/funding/${c.slug}`}>{displayName(c.title)}</Link></h3>
+      <h3 className="m-0 break-words text-h3"><Link href={`/funding/${c.slug}`} className="text-ink">{displayName(c.title)}</Link></h3>
       <p className="m-0 text-small font-semibold">{c.funder}</p>
       <CallDates c={c} />
       {c.changes.length > 0 && (
@@ -68,7 +69,7 @@ function TenderItem({ t }: { t: DigestTender }) {
         {repeatsLabel(t.repeats) && <Tag><span aria-hidden="true">{repeatsLabel(t.repeats)}</span><span className="sr-only">{t.repeats} identical notices</span></Tag>}
         <time dateTime={t.day} className="ml-auto font-mono text-mono text-ink-muted">{formatDateUtc(`${t.day}T00:00:00Z`)}</time>
       </div>
-      <h3 className="m-0 break-words text-h3"><Link href={`/tenders/${t.slug}`}>{displayName(t.title)}</Link></h3>
+      <h3 className="m-0 break-words text-h3"><Link href={`/tenders/${t.slug}`} className="text-ink">{tenderName(t.title, t.country)}</Link></h3>
       <p className="m-0 text-small font-semibold">{t.buyerName}{t.country ? ` (${countryName(t.country)})` : ''}</p>
       <p className="m-0 font-mono text-mono text-ink-muted">
         {t.deadline ? <>Deadline <time dateTime={t.deadline}>{formatDateTimeUtc(t.deadline)}</time></> : 'No deadline stated'}

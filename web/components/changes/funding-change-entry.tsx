@@ -22,7 +22,7 @@ export function FundingChangeEntry({ change }: { change: FundingChange }) {
         <time dateTime={change.detectedAt} className="ml-auto font-mono text-mono text-ink-muted">Seen {formatDateTimeUtc(change.detectedAt)}</time>
       </div>
       <h3 className="m-0 break-words text-h3">
-        <Link href={`/funding/${c.slug}`} lang={isNonEnglish(c.titleLanguage) ? c.titleLanguage : undefined}>{displayName(c.title)}</Link>
+        <Link href={`/funding/${c.slug}`} className="text-ink" lang={isNonEnglish(c.titleLanguage) ? c.titleLanguage : undefined}>{displayName(c.title)}</Link>
       </h3>
       <p className="m-0 text-small font-semibold">{funderLine(c)}</p>
       {isNew ? (

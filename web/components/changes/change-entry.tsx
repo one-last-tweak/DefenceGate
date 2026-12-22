@@ -36,7 +36,7 @@ export function ChangeEntry({ change }: { change: Change }) {
         <time dateTime={change.detectedAt} className="ml-auto font-mono text-mono text-ink-muted">Seen {formatDateTimeUtc(change.detectedAt)}</time>
       </div>
       <h3 className="m-0 break-words text-h3">
-        <Link href={`/tenders/${t.slug}`} lang={isNonEnglish(t.titleLanguage) ? (t.titleLanguage ?? undefined) : undefined}>{noticeHeading(t)}</Link>
+        <Link href={`/tenders/${t.slug}`} className="text-ink" lang={isNonEnglish(t.titleLanguage) ? (t.titleLanguage ?? undefined) : undefined}>{noticeHeading(t)}</Link>
       </h3>
       <p className="m-0 text-small font-semibold">
         {t.buyerSlug ? <Link href={`/buyers/${t.buyerSlug}`} className="inline-flex min-h-8 items-center">{displayName(t.buyerName, 'title')}</Link> : displayName(t.buyerName, 'title')}
