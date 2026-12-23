@@ -248,3 +248,18 @@ objective are not taken.
 
 Dry run on production, 23 December 2026 (packages of 27 November, FP7 of 14 December): 6,451 new projects (6,424 Horizon
 Europe, 27 Horizon 2020), 37,482 participant rows, 14,378 organisations, 9,047 of them held by PIC already.
+
+Loaded on production 23 December 2026, 16:36 UTC: 6,451 projects, 37,460 participations, 4,819 organisations.
+
+### Monthly, by hand (WP-184, owner, 23 December 2026)
+
+The `cordis_monthly` job is off the schedule. Once a month:
+
+1. In a browser, open the data.europa.eu page of `cordis-eu-research-projects-under-horizon-europe-2021-2027` and, when its
+   date is newer than the last load, download "Projects CSV" (and `cordish2020projects`; FP7 is closed). Never by a script.
+2. Copy the zips to an empty folder on the server and, from `/opt/dgate`, run the worker image with that folder mounted at
+   `/bulk`: `docker compose -f infra/docker-compose.yml --env-file infra/.env run --rm --no-deps -T -v <folder>:/bulk:ro
+   worker python -m dgate.ops.cordis_bulk --dir /bulk --new-projects`; read the counts, take a backup, repeat with `--yes`.
+
+Only new projects are added: stored projects keep the status, dates and amounts they have. After 40 days without a load the
+status page calls the source late, which is the reminder.

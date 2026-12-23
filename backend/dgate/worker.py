@@ -276,7 +276,10 @@ def job_eu_topics() -> JobResult:
 
 
 def job_cordis() -> JobResult:
-    """Monthly: the CORDIS projects, organisations and participations (networks.run_cordis, WP-26).
+    """Not scheduled since 23 December 2026 (WP-184): the service asks for a sign-in, new projects are loaded by hand
+    from the archives (`ops.cordis_bulk --new-projects`, docs/sources/cordis.md). `--once cordis` still runs it.
+
+    The CORDIS projects, organisations and participations (networks.run_cordis, WP-26).
     The service republishes the whole population; one pass reads it and a second one changes
     nothing. About half an hour, one request every second or slower."""
     from . import networks
@@ -1352,9 +1355,7 @@ def build_scheduler():
                   id="backup_freshness", max_instances=1, misfire_grace_time=1800)
     sched.add_job(job_controls, CronTrigger(hour=cfg.health_hour, minute=10),
                   id="controls_daily", max_instances=1, misfire_grace_time=3600)
-    # Networks, monthly and in this order: CORDIS, the EDF factsheets, then the snapshot of both.
-    sched.add_job(job_cordis, CronTrigger(day=5, hour=cfg.networks_hour, minute=30),
-                  id="cordis_monthly", max_instances=1, misfire_grace_time=86400)
+    # Networks, monthly and in this order: the EDF factsheets, then the snapshot of them and CORDIS (loaded by hand).
     sched.add_job(job_edf, CronTrigger(day=6, hour=cfg.networks_hour, minute=30),
                   id="edf_monthly", max_instances=1, misfire_grace_time=86400)
     sched.add_job(job_consortium_snapshot, CronTrigger(day=7, hour=cfg.networks_hour, minute=30),
@@ -1427,8 +1428,7 @@ def describe_schedule() -> list[str]:
         f"(keep {cfg.backup_keep_days} days)",
         f"backup_verify  Sun {cfg.backup_hour:02d}:30 UTC  "
         f"(restore into a scratch database and count)",
-        f"cordis_monthly  day 5, {cfg.networks_hour:02d}:30 UTC  "
-        f"(research projects, organisations and participations; CORDIS SPARQL service)",
+        "cordis        by hand  (ops.cordis_bulk --new-projects, from the published archives)",
         f"edf_monthly    day 6, {cfg.networks_hour:02d}:30 UTC  "
         f"(EDF project factsheets: crawl, read, resolve; the model only for new files)",
         f"consortium_snapshot day 7, {cfg.networks_hour:02d}:30 UTC  "

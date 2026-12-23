@@ -490,8 +490,8 @@ class Settings:
     # for every source whose payloads are in the store, over the last `requalify_days`.
     requalify_hour: int = field(default_factory=lambda: _env_int("DGATE_REQUALIFY_HOUR", 12))
     requalify_days: int = field(default_factory=lambda: _env_int("DGATE_REQUALIFY_DAYS", 30))
-    # The monthly networks jobs (CORDIS on the 5th, EDF factsheets on the 6th, the consortium
-    # snapshot on the 7th), all at this hour.
+    # The monthly networks jobs (EDF factsheets on the 6th, the consortium snapshot on
+    # the 7th; CORDIS is loaded by hand, WP-184), all at this hour.
     networks_hour: int = field(default_factory=lambda: _env_int("DGATE_NETWORKS_HOUR", 2))
     cordis_floor: int = field(default_factory=lambda: _env_int("DGATE_FLOOR_CORDIS", 400_000))
     edf_floor: int = field(default_factory=lambda: _env_int("DGATE_FLOOR_EDF_FACTSHEETS", 150))

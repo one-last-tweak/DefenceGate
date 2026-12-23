@@ -106,17 +106,18 @@ def test_schedule_is_described_for_operators():
     assert any("backup_verify" in line for line in lines)
 
 
-def test_the_networks_jobs_are_monthly_and_in_order_cordis_edf_snapshot():
+def test_the_networks_jobs_are_monthly_in_order_edf_snapshot_and_cordis_is_by_hand():
     jobs = {job.id: job for job in worker.build_scheduler().get_jobs()}
     days = {}
-    for name in ("cordis_monthly", "edf_monthly", "consortium_snapshot"):
+    assert "cordis_monthly" not in jobs         # WP-184: the service asks for a sign-in, the archives are loaded by hand
+    for name in ("edf_monthly", "consortium_snapshot"):
         trigger = jobs[name].trigger
         fields = {f.name: str(f) for f in trigger.fields}
         days[name] = int(fields["day"])
         assert fields["month"] == "*"           # every month
-    assert days["cordis_monthly"] < days["edf_monthly"] < days["consortium_snapshot"]
+    assert days["edf_monthly"] < days["consortium_snapshot"]
     lines = worker.describe_schedule()
-    for word in ("cordis_monthly", "edf_monthly", "consortium_snapshot"):
+    for word in ("cordis        by hand", "edf_monthly", "consortium_snapshot"):
         assert any(line.startswith(word) for line in lines)
 
 
