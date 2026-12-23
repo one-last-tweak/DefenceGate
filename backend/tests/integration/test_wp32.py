@@ -191,6 +191,7 @@ def test_a_category_with_too_few_organisations_falls_back_to_all_edf_and_says_so
     body = partners(client, slug)
     assert body["area"]["kind"] == "edf" and body["area"]["broaderThanCall"] is True
     assert "all projects of the European Defence Fund" in body["area"]["label"]
+    assert all(w in body["area"]["label"] and w in body["area"]["rule"] for w in ("EDIDP", "PADR"))    # WP-185: they are counted
     assert body["partners"][0]["name"] == "Alpha SA"
 
 

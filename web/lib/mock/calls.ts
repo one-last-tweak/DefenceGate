@@ -35,7 +35,7 @@ function mockPartnerArea(topic: string): string | null {
   const t = topic.toUpperCase().split('-');
   if (t[0] === 'EDF') {
     const c = t.slice(1).find((x) => EDF_CATEGORIES.has(x));
-    return c ? `EDF capability category ${c}` : 'all projects of the European Defence Fund';
+    return c ? `EDF capability category ${c}` : 'all projects of the European Defence Fund and its predecessors, EDIDP and PADR';
   }
   const year = t.findIndex((x, i) => i >= 2 && /^20\d\d$/.test(x));
   if (t[0] !== 'HORIZON' || year < 0) return null;

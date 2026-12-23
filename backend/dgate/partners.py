@@ -13,7 +13,7 @@ and the badge is computed there; this module only serves public facts about call
                        category of the EDF projects read from the factsheets (2023 to 2025 name it;
                        the 2021 and 2022 factsheets do not, so those projects count only at the
                        broader level). A call whose code names no category (the EDIP calls) is
-                       compared with all EDF projects.
+                       compared with all projects of the EDF and its predecessors (EDIDP, PADR; WP-185).
   Horizon Europe calls the part of the topic code before the year (CL3, EIC, JU-EUROHPC ...) and the
                        destination after it (BM, DRS, FCT ...) against the call codes of the
                        Horizon Europe projects in CORDIS (`HORIZON-CL3-2023-BM-01`; their topic codes
@@ -88,7 +88,7 @@ class Area:
 # EDIP topics name products, the EDF names capability categories, and an EDIP topic code carries no category.
 # Three EDIP topics name, in their own title, the capability of an EDF category; they are compared with it.
 # This is a reading of the call title (stated in the response), not a taxonomy of the Commission; every other
-# EDIP topic is compared with all EDF projects and says so (`generic`). Keyed by the last token of the code.
+# EDIP topic is compared with all projects of the EDF and its predecessors and says so (`generic`). Keyed by the last token of the code.
 EDIP_RELATED: dict[str, tuple[tuple[str, ...], str]] = {
     "AMDS": (("AIRDEF",), "Air and missile defence systems"),
     "GNPS": (("GROUND", "NAVAL"), "Ground and naval platforms and systems"),
@@ -108,8 +108,9 @@ def areas_of(topic_code: str | None) -> list[Area]:
         return []
     if tokens[0] == "EDF":
         category = edf_factsheets.category_of(tokens[1:])
-        broad = Area("edf", "all projects of the European Defence Fund",
-                     "All EDF projects read from the factsheets of the call results, 2021 onwards.",
+        broad = Area("edf", "all projects of the European Defence Fund and its predecessors, EDIDP and PADR",
+                     "All projects read from the factsheets of the call results: PADR (2017 to 2019), EDIDP (2019 and 2020) and "
+                     "the EDF (2021 onwards).",
                      edf_factsheets.SOURCE_CODE, generic=category is None)
         if category is None:
             related = EDIP_RELATED.get(tokens[-1]) if "EDIP" in tokens else None
@@ -355,11 +356,11 @@ def partners_of(conn, topic_code: str | None, *, country: str | None = None, pre
         "total": by_country.get(country, 0) if country else len(orgs),
         "country": country,
         "prefer": prefer,
-        "note": (("This topic has no earlier counterpart by area. The organisations whose EDF projects share a word of its "
-                  "title are listed first; after them come those that took part most often in any EDF project.")
+        "note": (("This topic has no earlier counterpart by area. The organisations whose EU defence projects share a word of "
+                  "its title are listed first; after them come those that took part most often in any of these projects.")
                  if topical_ids else
-                 ("This topic has no earlier counterpart by area, and no EDF project title shares a word of its title, so these "
-                  "are the organisations that took part most often in any EDF project.")) if area.generic else None,
+                 ("This topic has no earlier counterpart by area, and no EU defence project title shares a word of its title, so "
+                  "these are the organisations that took part most often in any of these projects.")) if area.generic else None,
     }
 
 

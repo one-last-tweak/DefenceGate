@@ -75,7 +75,7 @@ export function Winner({ w, scope, request = null, rules = true, full = false, s
         {w.country && <span className="text-small text-ink-muted">({countryName(w.country)})</span>}
         {w.prime && <Tag wrap>{w.prime.jointVenture ? `Joint venture with ${w.prime.group}` : `Prime or large defence group: ${w.prime.group}`}</Tag>}
         {w.distributor && <Tag>Distributor or dealer, by its name</Tag>}
-        {w.edfProjects > 0 && <Tag>{`EDF projects: ${w.edfProjects}`}</Tag>}
+        {w.edfProjects > 0 && <Tag>{`EU defence projects: ${w.edfProjects}`}</Tag>}
         {w.defenceBuyer && <Tag>Also a defence buyer</Tag>}
       </div>
       <p className="m-0 text-small" data-approach-facts>
