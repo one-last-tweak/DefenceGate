@@ -18,6 +18,11 @@ class ResponseTooLarge(RuntimeError):
     """A response body larger than MAX_BODY_BYTES."""
 
 
+# WP-182: a run's message when the source answers with a page only a browser gets past. That is a refusal, and it is not
+# worked around; `funding.run_reason` reads these words back.
+BROWSER_CHECK = "source refused access (browser check)"
+
+
 class RateLimited(RuntimeError):
     """The source refused us for rate (HTTP 429, or the 403 its edge answers a burst
     with) and the retry ladder did not clear it.

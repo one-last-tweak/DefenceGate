@@ -24,6 +24,7 @@ from pydantic import BaseModel
 from . import db, textsearch
 from .config import settings
 from .normalise import VALUE_NOT_READ_SOURCES, http_url, redact_emails
+from .sources import BROWSER_CHECK
 from .suppress import removed
 from .ukraine import NO_FUNDING
 
@@ -1198,7 +1199,7 @@ RUN_REASONS = {
     "other": "The run finished with a problem; the records it did read are kept.",
 }
 _UNREADABLE = re.compile(r"^(\d{1,6}) (\w+) could not be read$")
-_REFUSED = re.compile(re.escape(db.REFUSED_TEXT) + r"(\d{3})\)")
+_REFUSED = re.compile(re.escape(db.REFUSED_TEXT) + r"(\d{3})\)|" + re.escape(BROWSER_CHECK))
 
 
 def run_reason(status: str | None, fetched: int, floor: int | None,
@@ -1209,7 +1210,8 @@ def run_reason(status: str | None, fetched: int, floor: int | None,
     # WP-114: the two causes a reader must be told in their own words: the source refuses us (pl_ezam, 24 October 2026:
     # 403 to every request, and /data said only "fewer records than the minimum"), and a run a restart cut off.
     if status in ("failed", "partial") and (m := _REFUSED.search(text)):
-        return "refused", f"The source refuses access (HTTP {m.group(1)}); no new records arrive from it until it lets us in again."
+        how = f"HTTP {m.group(1)}" if m.group(1) else "it lets only browsers in"
+        return "refused", f"The source refuses access ({how}); no new records arrive from it until it lets us in again."
     if status == "failed" and text.startswith(db.INTERRUPTED_TEXT):
         return "interrupted", RUN_REASONS["interrupted"]
     if status == "failed":
@@ -1233,7 +1235,8 @@ def run_reason(status: str | None, fetched: int, floor: int | None,
 
 
 def run_signals(conn, now: datetime | None = None) -> dict[str, dict[str, Any]]:
-    """WP-114, per source code, from its finished runs of the last 30 days, newest first:
+    """WP-114, per source code, from its finished runs of the last year, newest first (WP-182: with 30
+    days, the start of a longer refusal moved forward every day):
       - `refusedSince`: the start of the unbroken row of newest runs whose message says the source refused access.
         WP-119: the row goes on back over the runs before it that fetched nothing and did not succeed, as the refusal
         began before the runs said so (pl_ezam: refused from 24 October 06:45, the last success 23 October 10:27, the
@@ -1246,7 +1249,7 @@ def run_signals(conn, now: datetime | None = None) -> dict[str, dict[str, Any]]:
         """SELECT s.code, r.started_at, r.finished_at, r.records_fetched, r.expected_min, r.error_message, r.status
              FROM ingest_run r JOIN source s ON s.id = r.source_id
             WHERE r.finished_at IS NOT NULL AND r.started_at > %s
-            ORDER BY s.code, r.started_at DESC""", (now - timedelta(days=30),)).fetchall()
+            ORDER BY s.code, r.started_at DESC""", (now - timedelta(days=365),)).fetchall()
     out: dict[str, dict[str, Any]] = {}
     for r in rows:
         sig = out.setdefault(r["code"], {"refusedSince": None, "zeroRuns": 0, "zeroDay": None,

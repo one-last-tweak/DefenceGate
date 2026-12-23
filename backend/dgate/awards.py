@@ -646,11 +646,14 @@ def _namesake_guard(conn: psycopg.Connection, res: Resolution, w: Winner) -> Res
     # The cascade tries an alias before a registration number, so a name that was decided before wins over
     # the number: the body that holds this number, if its name fits, is the supplier.
     holder = conn.execute("""SELECT id, canonical_name FROM organisation
-                              WHERE country = %s AND national_reg_no = %s AND merged_into IS NULL""",
+                              WHERE country = %s AND national_reg_no = %s""",
                           (w.country, reg)).fetchone()
     if holder:
-        if holder["id"] != res.org_id and db.names_compatible(key, holder["canonical_name"]):
-            return Resolution(holder["id"], "national_id", db.CONF_IDENTIFIER)
+        # WP-182: a merged row keeps its number, so it answers for the row it was merged into. Left out of the lookup, the
+        # number was taken for a new body's and broke the unique index: no TED award was read from 25 Nov to 23 Dec 2026.
+        live = db._live(conn, holder["id"])
+        if live != res.org_id and db.names_compatible(key, holder["canonical_name"]):
+            return Resolution(live, "national_id", db.CONF_IDENTIFIER)
         return res          # the number sits on a body whose name shares nothing with this one: a person decides
     held = conn.execute("SELECT national_reg_no FROM organisation WHERE id = %s",
                         (res.org_id,)).fetchone()["national_reg_no"]

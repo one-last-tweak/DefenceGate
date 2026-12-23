@@ -48,6 +48,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from . import (
+    BROWSER_CHECK,
     MAX_HTML_CHARS,
     USER_AGENT,
     html_to_text_markup,
@@ -122,8 +123,11 @@ def _get(client: httpx.Client, path: str) -> str:
         response.raise_for_status()
         return response
 
-    return request_with_retry(send, attempts=6, max_delay=60.0,
+    page = request_with_retry(send, attempts=6, max_delay=60.0,
                               what=f"{SOURCE_CODE} {path}").text
+    if "This website requires JS enabled and cookies" in page:       # since 27 Nov 2026, in place of every page
+        raise RuntimeError(f"{SOURCE_CODE}: {BROWSER_CHECK}")
+    return page
 
 
 def list_pages(client: httpx.Client) -> list[tuple[str, str]]:
