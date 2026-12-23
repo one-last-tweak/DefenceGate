@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }: Props) {
   const edf = p.source.code === 'edf_factsheets';
   const sourceNote = {
     code: p.source.code, name: p.source.name, licence: p.source.licence, attribution: p.source.attribution, readAt: p.readAt,
-    note: edf ? 'The participants were read from the project factsheet by a language model (see "How the participants were read" below).' : "Participants and amounts as the Commission's CORDIS database states them.",
+    note: edf && !p.factsheet ? 'The participants are those the project factsheet lists.' : edf ? 'The participants were read from the project factsheet by a language model (see "How the participants were read" below).' : "Participants and amounts as the Commission's CORDIS database states them.",
   };
 
   return (

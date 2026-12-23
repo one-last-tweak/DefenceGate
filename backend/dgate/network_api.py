@@ -681,10 +681,11 @@ def _project_slug(r: dict[str, Any]) -> str:
 
 @router.get("/v1/projects/slugs")
 def project_slugs(conn=Depends(get_conn)):
-    """The EDF projects (a few hundred), for the sitemap. The 80,000 CORDIS projects are reachable but not listed."""
+    """The projects of the EDF and its two predecessors (a few hundred), for the sitemap. The 80,000 CORDIS
+    projects are reachable but not listed."""
     rows = conn.execute(
         """SELECT p.id, p.acronym, p.title, p.first_seen FROM project p
-             JOIN programme pr ON pr.id = p.programme_id WHERE pr.code = 'EDF'
+             JOIN programme pr ON pr.id = p.programme_id WHERE pr.code IN ('EDF', 'EDIDP', 'PADR')
             ORDER BY p.id LIMIT %s""", (SLUG_LIMIT,)).fetchall()
     return [{"slug": _project_slug(r), "updatedAt": datetime.combine(r["first_seen"], datetime.min.time(),
                                                                        tzinfo=timezone.utc)} for r in rows]
@@ -765,7 +766,7 @@ def get_project(slug: str, conn=Depends(get_conn)):
                    "attribution": p["attribution"],
                    "url": http_url(p["factsheet_url"]) if edf else (
                        http_url(f"https://cordis.europa.eu/project/id/{quote(ga, safe='')}") if ga else None),
-                   "urlLabel": "EDF project factsheet" if edf else "Project page on CORDIS"},
+                   "urlLabel": f"{p['programme_code']} project factsheet" if edf else "Project page on CORDIS"},
         "factsheet": _factsheet_note(conn, p["id"]) if edf else None,
         "readAt": (_sources(conn, (p["source_code"],)) or [{}])[0].get("readAt"),
         "amountNote": AMOUNT_NOTE,

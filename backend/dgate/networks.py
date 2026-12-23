@@ -519,9 +519,11 @@ EDF_COLUMNS = ("programme_id", "ga_number", "acronym", "title", "topic_code", "a
 
 
 def load_edf_factsheet(conn: psycopg.Connection, src_id: int, info: edf.FileInfo, url: str,
-                       text: edf.FactsheetText, facts: dict[str, Any], c: Counter) -> int:
-    """Store one factsheet's project and consortium. Idempotent."""
-    programme_id = (conn.execute("SELECT id FROM programme WHERE code = 'EDF'").fetchone() or {}
+                       text: edf.FactsheetText, facts: dict[str, Any], c: Counter,
+                       programme: str = "EDF") -> int:
+    """Store one factsheet's project and consortium. Idempotent. `programme`: EDIDP and PADR come through
+    `ops/load_predecessors`."""
+    programme_id = (conn.execute("SELECT id FROM programme WHERE code = %s", (programme,)).fetchone() or {}
                     ).get("id")
     values = _edf_project_values(info, facts, url, programme_id, text)
     native = info.key

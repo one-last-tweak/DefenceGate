@@ -118,3 +118,18 @@ them), and a name the model copied glued from the layout became an organisation 
   by the tool with the cost of a model re-read: about USD 0.0015 a sheet. A re-read needs the stored row of that sheet
   removed or `PROMPT_VERSION` raised, otherwise the loader finds the same file hash and asks nothing.
 
+## The programmes before the EDF (WP-185, 23 December 2026)
+
+EDIDP (calls of 2019 and 2020, 42 projects) and PADR (calls of 2017 to 2019, 18 projects) are closed, and their factsheets do
+not change. So there is no crawler: the facts were read once into `backend/dgate/data/eu-defence-predecessors.json` and are
+stored with `python -m dgate.ops.load_predecessors --yes` (without `--yes` it only counts). No model is asked.
+
+* Origin: the project pages of DG DEFIS and the factsheets FS/20/1078 to 1101 of the Commission's press corner. Reuse is
+  allowed with credit (Decision 2011/833/EU).
+* The file holds the title, duration, money and consortium, and nothing of the technical description.
+* `printed` is what the factsheet prints where `name` or the country differs: an abbreviation (`AIRBUS DE`), a misprint, or a
+  name the company has since changed (`GT CYBER TECHNOLOGIES`).
+* PADR factsheets name no coordinator and no total cost, so neither is stored.
+* Not in the lists: the two direct awards of the EDIDP, MALE RPAS and ESSOR, which have no factsheet of this kind.
+* Left out: two participants who are natural persons (SOLOMON, VESTLIFE). Two countries differ from the print: Antmicro (a Polish
+  company, printed under France) and the NATO research centre in La Spezia (printed as international).
