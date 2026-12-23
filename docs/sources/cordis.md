@@ -228,3 +228,23 @@ H2020 179,046, Horizon Europe 148,155. Reading all three, streamed: 14 s, 54 MB 
 * countries are compared only: `organisation.country` is NOT NULL, so no stored participant is without one.
 
 Production dry run, 21 October 2026: see `docs/verification/product/wp70-selfcheck.md`.
+
+## The service asks for a sign-in; new projects come from the archives (WP-183, 23 December 2026)
+
+Between 5 November (last good run) and 5 December 2026 `https://cordis.europa.eu/datalab/sparql` began to redirect
+anonymous requests to "Sign in to CORDIS". The monthly run of 5 December failed on that page ("Expecting value"), and
+the next ones will until the source is read another way. The sign-in is not worked around.
+
+`python -m dgate.ops.cordis_bulk --dir <dir> --new-projects [--yes]` loads, from the three CSV packages, the projects
+whose record number and grant number we do not hold, with their participants, through the same loader
+(`networks.load_cordis`). Stored projects, participations, and the country and name of stored organisations are not
+changed; without `--yes` nothing is written. The rule on fetching stands: `robots.txt` disallows `/data/`, so no job and
+no command of ours fetches the packages; they are downloaded once in a browser.
+
+Differences from the service, handled in `Archive`: `project.csv` writes a decimal comma; topics come without the
+framework prefix; the duration is not given (counted from the dates); a stray quote in the objective moves the last
+columns (1,248 of 85,802 rows), where the record number is found after the update time. Address, contact form and
+objective are not taken.
+
+Dry run on production, 23 December 2026 (packages of 27 November, FP7 of 14 December): 6,451 new projects (6,424 Horizon
+Europe, 27 Horizon 2020), 37,482 participant rows, 14,378 organisations, 9,047 of them held by PIC already.

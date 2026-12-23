@@ -3,6 +3,7 @@
     python -m dgate.ops.cordis_bulk --dir /bulk              # the three CSV packages, downloaded by a person (robots.txt)
     python -m dgate.ops.cordis_bulk --dir /bulk              # dry run on the packages already in /bulk
     python -m dgate.ops.cordis_bulk --dir /bulk --yes        # write, then rebuild the directory table
+    python -m dgate.ops.cordis_bulk --dir /bulk --new-projects [--yes]   # only the projects we do not hold (WP-183)
 
 The SPARQL copy that loaded CORDIS (`dgate.sources.cordis`) holds no payment for some roles and summed a few
 twice; the monthly CSV packages (`cordis-{fp7,h2020,HORIZON}projects-csv.zip`, `organization.csv`) state
@@ -24,7 +25,12 @@ today, is dropped for that project (`fill_over_total`). Matching: our project by
 into) and the role (an organisation met twice in one project is one row, coordinator first, amounts added, as the
 loader does). Nothing is inserted or deleted; a participation the bulk has and we do not is only counted.
 
-Only the columns in `READ` are taken from the files: no name, address, contact form or any contact person.
+`--new-projects` (WP-183) is the way in since CORDIS put its SPARQL service behind a sign-in (between 5 November and
+5 December 2026): the projects whose record number and grant number we do not hold, with their participants, go
+through the loader the service's pages went through (`networks.load_cordis`). Projects and participations
+already stored are not changed; an organisation known by name gets its PIC, its country and name stay.
+
+Only the columns in `READ` (and, for new projects, those named in `Archive`) are taken from the files: no name, address, contact form or any contact person.
 """
 
 from __future__ import annotations
@@ -40,6 +46,7 @@ import time
 import zipfile
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +54,7 @@ import httpx
 
 from .. import db, networks
 from ..config import settings
+from ..rawstore import BundleWriter, build_store
 from ..sources import cordis
 
 log = logging.getLogger("cordis_bulk")
@@ -311,11 +319,132 @@ def run(conn, paths: list[Path], *, apply: bool = False, out=print) -> Counter:
     return c
 
 
+# ------------------------------------------------------------------ the projects we do not hold (WP-183)
+
+def _amount(value: str | None) -> str:
+    """project.csv writes a decimal comma ('2073781,25'), organization.csv a point."""
+    return (value or "").strip().replace(",", ".")
+
+
+def _record_number(r: dict[str, Any]) -> str:
+    """The record number of a project.csv row. A stray quote in the objective splits it and moves the columns after it
+    to the right (1,248 of 85,802 rows in December 2026); the number still stands right after the update time."""
+    rcn = (r.get("rcn") or "").strip()
+    if not re.fullmatch(r"\d{4,9}", rcn):
+        cells = [v or "" for k, v in r.items() if k is not None] + list(r.get(None) or [])
+        rcn = next((b for a, b in zip(cells, cells[1:], strict=False)
+                    if re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d", a) and re.fullmatch(r"\d{4,9}", b)), "")
+    return rcn
+
+
+def _months(start: str, end: str) -> str:
+    """The duration the service stated and the archive does not: whole months from the first day to the last."""
+    try:
+        a, b = date.fromisoformat(start[:10]), date.fromisoformat(end[:10]) + timedelta(days=1)
+    except ValueError:
+        return ""
+    return str(max(round((b - a).days / 30.4375), 0) or "")
+
+
+class Archive:
+    """The new projects of the packages, in the shape `networks.load_cordis` reads from `cordis.Sparql`: `count` and
+    `pages` of organisations, projects and roles. `known` holds the record and grant numbers already stored."""
+
+    def __init__(self, paths: list[Path], known_rcn: set[str], known_ga: set[str], c: Counter) -> None:
+        projects: dict[str, dict[str, str]] = {}
+        roles: list[dict[str, str]] = []
+        orgs: dict[str, tuple[str, dict[str, str]]] = {}
+        for path in paths:
+            mine: dict[str, str] = {}                               # grant number -> record number
+            with zipfile.ZipFile(path) as z:
+                for r in _csv(z, "project.csv"):
+                    ga, rcn = (r.get("id") or "").strip(), _record_number(r)
+                    if not re.fullmatch(r"\d{5,9}", ga) or not rcn:
+                        c["archive_projects_unreadable"] += 1
+                        continue
+                    c["archive_projects"] += 1
+                    if rcn in known_rcn or ga in known_ga or rcn in projects:
+                        continue
+                    fw, topic = r.get("frameworkProgramme") or "", (r.get("topics") or "").strip()
+                    start, end = r.get("startDate") or "", r.get("endDate") or ""
+                    mine[ga] = rcn
+                    projects[rcn] = {
+                        "key": rcn, "rcn": rcn, "ga": ga, "title": r.get("title") or "",
+                        "acronym": r.get("acronym") or "", "start": start, "end": end,
+                        "duration": _months(start, end), "status": r.get("status") or "",
+                        "cost": _amount(r.get("totalCost")), "fund": _amount(r.get("ecMaxContribution")),
+                        "call": r.get("masterCall") or r.get("subCall") or "",
+                        "topic": f"{fw}_{topic}" if fw and topic else ""}
+                for r in _csv(z, "organization.csv"):
+                    rcn = mine.get((r.get("projectID") or "").strip())
+                    if rcn is None:
+                        continue
+                    pic, name = (r.get("organisationID") or "").strip(), (r.get("name") or "").strip()
+                    ec = _amount(r.get("ecContribution"))
+                    if (r.get("role") or "") not in cordis._ROLE or not name or (
+                            ec and not re.fullmatch(r"-?\d+(\.\d+)?", ec)):
+                        c["archive_roles_unreadable"] += 1
+                        continue
+                    key = pic if re.fullmatch(r"\d{9}", pic) else f"r{(r.get('rcn') or '').strip()}"
+                    roles.append({"key": str(len(roles)), "project": rcn, "org": key, "role": r["role"] or "",
+                                  "amount": ec})
+                    seen = r.get("contentUpdateDate") or ""
+                    if key not in orgs or seen > orgs[key][0]:      # the most recently updated row names it
+                        orgs[key] = (seen, {"key": key, "pic": pic, "name": name, "vat": r.get("vatNumber") or "",
+                                            "country": r.get("country") or ""})
+        self.rows = {"organisations": [o for _, o in sorted(orgs.values(), key=lambda x: x[1]["key"])],
+                     "projects": [projects[k] for k in sorted(projects)], "roles": roles}
+
+    def count(self, kind: str) -> int:
+        return len(self.rows[kind])
+
+    def pages(self, kind: str) -> Iterator[dict[str, Any]]:
+        size = cordis.PAGE_SIZE[kind]
+        # "archive": the landed page is told apart from a page of the service in the raw store
+        for i in range(0, len(self.rows[kind]), size):
+            page = self.rows[kind][i:i + size]
+            yield {"kind": kind, "after": f"archive-{page[0]['key']}", "rows": page}
+
+
+def load_new(conn, paths: list[Path], *, apply: bool = False, out=print) -> Counter:
+    """Load the projects of the packages that we do not hold. Without `apply` nothing is written: the counts say
+    what the load would add."""
+    c: Counter = Counter()
+    code = cordis.SOURCE_CODE
+    src_id = db.source_id(conn, code)
+    held = conn.execute("SELECT native_id, ga_number FROM project WHERE source_id = %s", (src_id,)).fetchall()
+    archive = Archive(paths, {r["native_id"] for r in held}, {r["ga_number"] for r in held if r["ga_number"]}, c)
+    pics = [o["pic"] for o in archive.rows["organisations"] if len(o["pic"]) == 9]
+    c["organisations_held_by_pic"] = conn.execute(
+        "SELECT count(*) AS n FROM organisation WHERE eu_pic = ANY(%s)", (pics,)).fetchone()["n"]
+    for kind in archive.rows:
+        c[f"archive_new_{kind}"] = archive.count(kind)
+    if apply and archive.count("projects"):
+        run_id = db.start_run(conn, code, None)
+        try:
+            with BundleWriter(build_store(), code) as writer:
+                networks.load_cordis(conn, archive, writer, src_id, run_id=run_id, candidates=True, counters=c,
+                                     settle_known=False)
+                writer.drain()
+            db.finish_run(conn, run_id, fetched=c["fetched"], new=c["new"], changed=c["changed"], detail=dict(c))
+        except Exception as exc:
+            conn.rollback()
+            db.finish_run(conn, run_id, fetched=c["fetched"], new=c["new"], changed=c["changed"], status="failed",
+                          error=str(exc)[:500])
+            raise
+        c["directory_rows"] = networks.refresh_organisation_network(conn)["organisations"]
+    elif not apply:
+        conn.rollback()
+    out(f"{'written' if apply else 'would load'}: {dict(sorted(c.items()))}" + ("" if apply else "  (dry run; add --yes)"))
+    return c
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--dir", type=Path, default=Path("/tmp/cordis_bulk"), help="where the packages are (or go)")
     p.add_argument("--download", action="store_true", help="find the current packages and fetch the missing ones")
     p.add_argument("--yes", action="store_true", help="write; without it nothing changes")
+    p.add_argument("--new-projects", action="store_true", help="load the projects we do not hold, change nothing else")
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.download:
@@ -329,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("no cordis-*projects-csv.zip in %s (use --download)", a.dir)
         return 2
     with db.connect(settings().dsn) as conn:
-        run(conn, paths, apply=a.yes)
+        (load_new if a.new_projects else run)(conn, paths, apply=a.yes)
     return 0
 
 

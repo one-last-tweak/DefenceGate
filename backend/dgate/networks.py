@@ -272,10 +272,11 @@ def _complete(c: Counter, kind: str, expected: int, max_pages: int | None) -> No
 def load_cordis(conn: psycopg.Connection, sp: cordis.Sparql, writer: BundleWriter, src_id: int,
                 *, run_id: int | None = None, programmes: set[str] | None = None,
                 max_pages: int | None = None, candidates: bool = False,
-                counters: Counter | None = None) -> Counter:
+                counters: Counter | None = None, settle_known: bool = True) -> Counter:
     """One full pass over the service. `programmes` keeps only those frameworks' projects (the
     organisations are always all read); `max_pages` stops each kind early, for a rehearsal, and
-    then nothing is marked inactive."""
+    then nothing is marked inactive. `settle_known=False` leaves the country and name of the
+    organisations already stored alone (the archive load, `ops.cordis_bulk.load_new`)."""
     code = cordis.SOURCE_CODE
     c = counters if counters is not None else Counter()
     known = _known_hashes(conn, src_id)
@@ -308,7 +309,8 @@ def load_cordis(conn: psycopg.Connection, sp: cordis.Sparql, writer: BundleWrite
                           {"source_id": src_id, "candidates": candidates})
             if res.org_id is None:
                 continue
-            _settle_organisation(conn, res.org_id, rec, c)
+            if settle_known or res.created:
+                _settle_organisation(conn, res.org_id, rec, c)
             org_map[rec.key] = (res.org_id, res.method, res.confidence)
             c[f"organisation_by_{res.method}"] += 1
             if res.created:
