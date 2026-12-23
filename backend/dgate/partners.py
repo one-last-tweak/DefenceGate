@@ -249,7 +249,8 @@ def _organisations(conn, project_ids: list[int]) -> list[dict[str, Any]]:
 
 
 def _evidence(conn, project_ids: list[int], heads: dict[int, list[int]],
-              topical: set[int] | None = None) -> dict[int, list[dict[str, Any]]]:
+              topical: set[int] | None = None,
+              per_partner: int | None = EVIDENCE_PER_PARTNER) -> dict[int, list[dict[str, Any]]]:
     """The newest projects of each listed organisation: from its own participations (an index on the organisation),
     not from a second pass over the whole area. The projects that share the call's topic come first (WP-91)."""
     topical = topical or set()
@@ -268,19 +269,23 @@ def _evidence(conn, project_ids: list[int], heads: dict[int, list[int]],
             seen[head][r["project"]] = {"projectId": str(r["project"]), "acronym": r["acronym"], "title": r["title"],
                                         "year": r["year"], "role": r["role"]}
     return {h: sorted(found.values(), key=lambda e: (int(e["projectId"]) not in topical, -(e["year"] or 0),
-                                                     -int(e["projectId"])))[:EVIDENCE_PER_PARTNER]
+                                                     -int(e["projectId"])))[:per_partner]
             for h, found in seen.items()}
 
 
 def partners_of(conn, topic_code: str | None, *, country: str | None = None, prefer: str | None = None,
-                limit: int = 20, title: str | None = None) -> dict[str, Any]:
+                limit: int | None = 20, title: str | None = None,
+                per_partner: int | None = EVIDENCE_PER_PARTNER) -> dict[str, Any]:
     """`country` keeps only that country. `prefer` keeps every country but lists that one first (U1 of the UX
     verification: the page promised the visitor's own country first, and a sort done by the browser over the 20
     largest organisations of the whole area found none, because the Polish ones rank below the top 20).
 
     `title` (WP-91, UX audit 6: an EDIP topic fell back to the EDF's largest organisations, Leonardo and Indra): the
     organisations whose projects of the area share a topic word of the call's title (or a synonym) rank first, by the
-    number of such projects, then as before. The words are said in the answer (`area.topicWords`)."""
+    number of such projects, then as before. The words are said in the answer (`area.topicWords`).
+
+    `limit=None` and `per_partner=None` list every organisation with all its projects of the area: for the owner's
+    export only (`ops/partner_export.py`); the public route always passes a limit of at most MAX_LIMIT."""
     areas = areas_of(topic_code)
     base: dict[str, Any] = {"area": None, "partners": [], "countries": [], "total": 0, "country": country, "prefer": prefer}
     if not areas:
@@ -321,7 +326,8 @@ def partners_of(conn, topic_code: str | None, *, country: str | None = None, pre
     listed = sorted((o for o in orgs if not country or o["country"] == country),
                     key=lambda o: (bool(prefer) and not country and o["country"] != prefer, -topical.get(o["id"], 0),
                                    -o["projects"], -(o["last"] or 0), -o["coordinated"], o["id"]))[:limit]
-    evidence = _evidence(conn, [r["id"] for r in found], {o["id"]: o["members"] for o in listed}, topical_ids) if listed else {}
+    evidence = _evidence(conn, [r["id"] for r in found], {o["id"]: o["members"] for o in listed}, topical_ids,
+                         per_partner) if listed else {}
     roles = past_roles(conn, [o["id"] for o in listed])
     countries = [{"country": c, "organisations": n} for c, n in sorted(by_country.items(), key=lambda kv: (-kv[1], kv[0]))[:40]]
     # A call of the Ukraine Support Instrument asks for a Ukrainian entity: Ukraine is in the choice even when no Ukrainian
