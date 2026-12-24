@@ -112,7 +112,7 @@ _TENDERNED_FLOORS = {0: 25, 1: 25, 2: 30, 3: 55, 4: 70, 5: 65, 6: 35}   # Monday
 
 # Germany, the national notice service. The run reads three publication days. Measured
 # 13-14 October 2026: a weekday 732 to 1,035 files, Sunday 506; the per-day check in
-# `run_de_bkms` is the sharp one (290), this floor only catches a run that read next to
+# `run_de_bkms` is the sharp one (`de_bkms_day_floor`), this floor only catches a run that read next to
 # nothing. Flat: the window always holds one weekday and two other days.
 _DE_BKMS_FLOORS = {d: 400 for d in range(7)}
 

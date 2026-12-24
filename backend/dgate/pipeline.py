@@ -612,9 +612,24 @@ def source_is_active(conn, code: str) -> bool:
     return bool(row and row["active"])
 
 
-# A publication day under this many files is short: 40% of the weekday median (732 on
-# 14 October 2026). A day before today only: today's file is still being filled.
-DE_BKMS_DAY_FLOOR = 290
+def de_bkms_day_floor(day: date) -> int:
+    """The files under which a German publication day is short. A day before today only: today's file is still filling.
+
+    WP-187, measured on every day file from October 2023 to December 2026. Tuesday to Friday and Sunday normally hold 300 to
+    1,600 files (290 is 40% of the weekday median of 14 October 2026), a Monday 54 to 155 and an ordinary Saturday 159 or
+    more: one floor of 290 marked every Monday short. Around a public holiday, and from Christmas to Epiphany, an ordinary
+    file holds 7 to 300: there only an empty file is a gap, as those of 6 to 8 November 2026 were.
+    """
+    # Easter Sunday, Gauss's rule for 1900 to 2099.
+    a, y = day.year % 19, day.year
+    d = (19 * a + 24) % 30
+    e = (2 * (y % 4) + 4 * (y % 7) + 6 * d + 5) % 7
+    easter = date(y, 3, 22) + timedelta(days=d + e - (7 if e == 6 and (d == 29 or (d == 28 and a > 10)) else 0))
+    holidays = [date(y, 5, 1), date(y, 10, 3), *(easter + timedelta(days=n) for n in (-2, 1, 39, 50))]
+    if ((day.month, day.day) >= (12, 24) or (day.month, day.day) <= (1, 6)
+            or any(0 <= (day - h).days <= 3 for h in holidays)):
+        return 1
+    return {0: 40, 5: 100}.get(day.weekday(), 290)      # Monday = 0
 
 
 def run_de_bkms(days: int = 2, *, force: bool = False, today: date | None = None) -> None:
@@ -631,7 +646,7 @@ def run_de_bkms(days: int = 2, *, force: bool = False, today: date | None = None
 
     The count check: for each day the files the zip held are compared with the payloads
     landed from it. A file that is not a notice (`unreadable`), a day short of
-    `DE_BKMS_DAY_FLOOR`, or a landed count that differs from the zip's own makes the run
+    `de_bkms_day_floor`, or a landed count that differs from the zip's own makes the run
     `partial`, never `success`.
     """
     code = de_bkms.SOURCE_CODE
@@ -700,8 +715,8 @@ def run_de_bkms(days: int = 2, *, force: bool = False, today: date | None = None
                 log.info("%s: %s files on %s, %s landed", code, entries, day, landed)
                 if landed != entries:
                     problems.append(f"{day}: {entries} files in the zip, {landed} landed")
-                if day < today and entries < DE_BKMS_DAY_FLOOR:
-                    problems.append(f"{day}: {entries} files, under {DE_BKMS_DAY_FLOOR}")
+                if day < today and entries < (floor := de_bkms_day_floor(day)):
+                    problems.append(f"{day}: {entries} files, under {floor}")
                 time.sleep(de_bkms.REQUEST_PAUSE)
             writer.drain()
             if unreadable:

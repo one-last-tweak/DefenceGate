@@ -249,7 +249,7 @@ def test_a_short_past_day_is_partial_but_today_is_not_judged(conn, monkeypatch):
     pipeline.run_de_bkms(days=1, force=True, today=TODAY)
     run = _runs(conn)[0]
     assert run["status"] == "partial"
-    assert f"{yesterday}: 2 files, under {pipeline.DE_BKMS_DAY_FLOOR}" in run["error_message"]
+    assert f"{yesterday}: 2 files, under {pipeline.de_bkms_day_floor(yesterday)}" in run["error_message"]
     assert str(TODAY) not in run["error_message"]
 
 

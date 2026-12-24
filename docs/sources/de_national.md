@@ -160,7 +160,7 @@ What was measured on the day file of 13 October 2026 (1 request, 3.6 MB, 1,035 e
 | Classify | the existing classifier. German buyers in the sample (BAAINBw, BAIUDBw, BWI GmbH, BwDLZ, Bw Bekleidungsmanagement, HIL, Marinearsenal) were already recognised by `buyer_vocab`; one pattern added (`Branddirektion`, fire department). Authority activity `defence` is not a signal (the classifier has no input for it). |
 | Twin | `procedure_identifier` equals TED's `procedure-identifier`: the existing nightly `link_twins` sets `ted_ref`, `twin_method = procedure_id`, confidence 0.98. Exact, not a heuristic. Below-threshold notices (`de-vob`, `de-uvgo`) have no TED twin. |
 | Daily | `pipeline de-bkms`, worker job `de_bkms_daily` 06:05 UTC: the last three publication days, oldest first, idempotent (hash). Nothing is done while the source is inactive; `--force` for a manual run. |
-| Count check | per day: files in the zip vs payloads landed; unreadable files; a past day under 290 files (40% of the weekday median). Any of them makes the run `partial` with the days named. The run-level floor (400) is `DGATE_FLOOR_DE_BKMS`. |
+| Count check | per day: files in the zip vs payloads landed; unreadable files; a past day under its floor (`de_bkms_day_floor`: 290 files, 100 on a Saturday, 40 on a Monday, 1 around public holidays). Any of them makes the run `partial` with the days named. The run-level floor (400) is `DGATE_FLOOR_DE_BKMS`. |
 | History | `pipeline history --source de_bkms --from 2023-10-25 --to D --force`, day markers as pl_ezam; an earlier date is refused (not eForms). |
 
 ### Holding it back until the licence is clear

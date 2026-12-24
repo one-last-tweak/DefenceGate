@@ -455,6 +455,6 @@ def test_information_notice_types_are_known_and_unknown_status():
     buyer is not a call or an award, so it is deliberately `unknown` and is not a surprise."""
     from dgate.normalise import TED_INFORMATION_TYPES, TED_STATUS_BY_TYPE, ted_status
 
-    for kind in ("brin-only", "brin-ecs"):
+    for kind in ("brin-only", "brin-ecs", "brin-eeig"):
         assert kind in TED_INFORMATION_TYPES and kind not in TED_STATUS_BY_TYPE
         assert ted_status(kind, False) == "unknown"

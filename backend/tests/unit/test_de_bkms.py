@@ -241,3 +241,22 @@ def test_window_is_oldest_first_and_includes_today():
 
 def test_a_record_is_json_serialisable_after_stripping():
     json.dumps(strip_personal_data(_record("can_standard_award.xml")))
+
+
+@pytest.mark.parametrize("day, files, short", [
+    (date(2026, 11, 6), 0, True),        # the empty files of the November outage
+    (date(2026, 11, 9), 0, True),        # an empty Monday
+    (date(2026, 12, 14), 72, False),     # an ordinary Monday, marked short every week before WP-187
+    (date(2026, 12, 12), 159, False),    # the smallest ordinary Saturday measured
+    (date(2026, 12, 15), 386, False),
+    (date(2026, 12, 16), 200, True),     # a Wednesday cut in half
+    (date(2025, 12, 28), 7, False),      # Christmas week
+    (date(2026, 4, 6), 15, False),       # Easter Monday
+    (date(2026, 5, 26), 134, False),     # the day after Whit Monday
+    (date(2025, 10, 5), 20, False),      # the Sunday after 3 October
+    (date(2026, 12, 25), 0, True),       # a holiday file is small, not empty
+])
+def test_a_german_day_is_judged_by_its_weekday_and_the_holidays(day, files, short):
+    from dgate.pipeline import de_bkms_day_floor
+
+    assert (files < de_bkms_day_floor(day)) is short

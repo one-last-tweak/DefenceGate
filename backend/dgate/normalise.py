@@ -813,7 +813,9 @@ TED_STATUS_BY_TYPE: dict[str, str] = {
 # carry no deadline and are never a call or an award, so their status is `unknown` on purpose.
 # Listing them here is what keeps the daily coverage check from alerting about a type that is
 # known and deliberately unmapped.
-TED_INFORMATION_TYPES = frozenset({"brin-only", "brin-ecs"})
+# `brin-ecs` and `brin-eeig` are the two business-register notices of the eForms code list (European companies and
+# cooperative societies; economic interest groupings).
+TED_INFORMATION_TYPES = frozenset({"brin-only", "brin-ecs", "brin-eeig"})
 
 
 def ted_notice_type(notice: dict[str, Any]) -> str | None:
