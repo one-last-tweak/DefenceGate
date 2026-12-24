@@ -17,7 +17,7 @@ Three properties of this API shape everything below.
    so never collected the notices a listed defence buyer published outside CPV
    division 35 -- the buyer list covers 56 Polish bodies, the queries two. Since
    15 September 2026 it collects everything, one publication day at a time:
-   measured, a Monday is 2,667 notices (267 requests, under four minutes), a
+   measured, a Monday is 2,667 notices (267 requests), a
    Saturday 36, a Sunday 61. Every notice is landed; classification decides
    what becomes an opportunity, as for Atlas and PLACSP.
 
@@ -72,7 +72,10 @@ MAX_PAGES = 2000
 # date sort silently lost about 4.5% of notices.
 SORT_COLUMN = "NoticeNumber"
 SORT_DIRECTION = "ASC"
-REQUEST_PAUSE = 0.25     # seconds between requests; this is a public service
+# Seconds between requests; this is a public service. It was 0.25 until December 2026: from the 2nd of that month the
+# portal answered 403 after about 100 requests in a minute, and most runs lost the rest of their window, while the re-read
+# that followed at one request a second went through (WP-186). A three-day window is about 1,100 requests, under half an hour.
+REQUEST_PAUSE = 1.0
 
 # The three BZP notice types that exist to publish under the defence and
 # security directive. Their presence is the Polish equivalent of TED's

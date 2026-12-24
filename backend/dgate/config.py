@@ -70,7 +70,7 @@ _PLACSP_AGG_FLOORS = dict.fromkeys(range(7), 50)
 # Poland, full collection since 15 September 2026. Measured per publication day
 # over every notice: Thursday and Friday 10-11 Sep 5,733 together, Saturday 12
 # Sep 36, Sunday 13 Sep 61, Monday 14 Sep 2,667, Tuesday 15 Sep 2,449 by 12:15
-# UTC. The daily job at 06:45 covers the two preceding days and the morning so
+# UTC. The daily job at 06:10 covers the two preceding days and the morning so
 # far. Floors are about 40% of that:
 #
 #   run day    window covers          measured      floor
@@ -441,7 +441,8 @@ class Settings:
     placsp_hour: int = field(default_factory=lambda: _env_int("DGATE_PLACSP_HOUR", 6))
     placsp_minute: int = field(default_factory=lambda: _env_int("DGATE_PLACSP_MINUTE", 30))
     ezam_hour: int = field(default_factory=lambda: _env_int("DGATE_EZAM_HOUR", 6))
-    ezam_minute: int = field(default_factory=lambda: _env_int("DGATE_EZAM_MINUTE", 45))
+    # WP-186: at one request a second a full window takes up to half an hour; it must end before the 07:00 health report
+    ezam_minute: int = field(default_factory=lambda: _env_int("DGATE_EZAM_MINUTE", 10))
     boamp_hour: int = field(default_factory=lambda: _env_int("DGATE_BOAMP_HOUR", 5))
     boamp_minute: int = field(default_factory=lambda: _env_int("DGATE_BOAMP_MINUTE", 45))
     # The Dutch platform, ten minutes after the French bulletin and before TED.

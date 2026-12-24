@@ -287,3 +287,14 @@ def test_a_day_cut_short_by_the_page_cap_is_an_error_not_a_smaller_day():
     with pytest.raises(RuntimeError, match="cut short"):
         list(ez.fetch_window(days_back=0, client=_DayClient(days), today=date(2026, 9, 15),
                              max_pages=3))
+
+
+def test_the_daily_walk_keeps_under_the_portals_limit_and_ends_before_the_health_report():
+    """WP-186: about 100 requests in a minute are answered with 403. A full window (two weekdays of about 400 pages, the
+    morning so far, 200 re-reads) at 1.4 s a request must be over when the 07:00 report asks how the run went."""
+    from dgate.config import Settings
+
+    assert min(ez.REQUEST_PAUSE, ez.HISTORY_PAUSE, ez.REFRESH_PAUSE) >= 1.0
+    cfg = Settings()
+    slot, report = cfg.ezam_hour * 60 + cfg.ezam_minute, cfg.health_hour * 60
+    assert slot + (2 * 400 + 100 + ez.REFRESH_LIMIT) * 1.4 / 60 < report
