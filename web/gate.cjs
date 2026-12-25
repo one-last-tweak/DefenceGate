@@ -18,7 +18,9 @@
  * Lab measurements: the WP-143 self-check.
  */
 'use strict';
+const fs = require('node:fs/promises');
 const http = require('node:http');
+const path = require('node:path');
 
 const SKIP = /^\/(?:_next\/static\/|_next\/image|brand\/|favicon|icon|apple-icon|robots\.txt)/;
 const DOTS = /\.\.|%2e|\\/i;      // a path that a parser could resolve elsewhere is never a static file
@@ -89,7 +91,27 @@ function createGate({ active = 12, queue = 24, waitMs = 5000, retryAfter = 30, c
   return { wrap, stats, state: () => count(anonymous), sessionState: () => count(session) };
 }
 
-module.exports = { createGate };
+/**
+ * WP-188: Next keeps every API answer it fetched as a file under .next/cache/fetch-cache and never deletes one: 173,000 files,
+ * 885 MB, after 46 hours of crawlers on deep pages (25 December 2026). Deletes the files not written for `maxAgeMs`; an answer
+ * asked for again is fetched again. One file at a time, so the sweep never competes with the renders.
+ */
+async function sweep(dir, maxAgeMs) {
+  const before = Date.now() - maxAgeMs;
+  let deleted = 0;
+  try {
+    for await (const entry of await fs.opendir(dir)) {
+      if (!entry.isFile()) continue;
+      const file = path.join(dir, entry.name);
+      try {
+        if ((await fs.stat(file)).mtimeMs < before) { await fs.unlink(file); deleted += 1; }
+      } catch (e) { if (e.code !== 'ENOENT') throw e; }     // replaced or gone meanwhile
+    }
+  } catch (e) { if (e.code !== 'ENOENT') console.error(`cache sweep: ${e.message}`); }   // no folder yet: nothing to sweep
+  return deleted;
+}
+
+module.exports = { createGate, sweep };
 
 if (require.main === module) {
   const gate = createGate({
@@ -115,5 +137,13 @@ if (require.main === module) {
     if (s.refused || s.timedOut) console.log(`gate: ${s.admitted} admitted, ${s.queued} queued, ${s.refused} refused, ${s.timedOut} timed out (last minute)`);
     s.admitted = s.queued = s.refused = s.timedOut = 0;
   }, 60_000).unref();
+  let sweeping = false;
+  setInterval(async () => {
+    if (sweeping) return;
+    sweeping = true;
+    const deleted = await sweep(path.join(__dirname, '.next', 'cache', 'fetch-cache'), 6 * 3600_000);
+    sweeping = false;
+    if (deleted) console.log(`cache sweep: ${deleted} API answers older than 6 hours deleted`);
+  }, 30 * 60_000).unref();
   require('./server.js');
 }
